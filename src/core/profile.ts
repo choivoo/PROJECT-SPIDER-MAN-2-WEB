@@ -4,11 +4,11 @@ import type { Difficulty } from '../combat/data';
 
 export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'ultra';
 export interface Settings {
-  quality: Quality; fpsCap: number; shake: number; flashes: boolean; fov: number; sens: number; invertY: boolean;
+  quality: Quality; renderer: 'auto' | 'webgl'; fpsCap: number; shake: number; flashes: boolean; fov: number; sens: number; invertY: boolean;
   master: number; music: number; sfx: number; difficulty: Difficulty; autoChain: boolean; subtitle: number; weather: 'auto' | 'clear' | 'rain' | 'fog'; timeFlow: boolean; vibration: boolean;
 }
 export const defaultSettings = (): Settings => ({
-  quality: 'auto', fpsCap: 0, shake: 1, flashes: true, fov: 62, sens: 1, invertY: false, master: 0.8, music: 0.5, sfx: 0.9,
+  quality: 'auto', renderer: 'auto', fpsCap: 0, shake: 1, flashes: true, fov: 62, sens: 1, invertY: false, master: 0.8, music: 0.5, sfx: 0.9,
   difficulty: 'normal', autoChain: true, subtitle: 1, weather: 'auto', timeFlow: true, vibration: true,
 });
 

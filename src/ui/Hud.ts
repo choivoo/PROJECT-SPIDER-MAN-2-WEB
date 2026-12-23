@@ -43,7 +43,7 @@ export class Hud {
     const boss = w.enemies.find((e) => e.isBoss && e.alive); q.boss.hidden = !boss; if (boss) { this.set('bn', q.boss.querySelector('b')!, `갠트리  ${boss.phase}단계`); (q.boss.querySelector('.cur') as HTMLElement).style.transform = `scaleX(${boss.hp / boss.maxHp})`; }
     const c = w.combat.hitCount; q.combo.style.opacity = c > 2 ? '1' : '0'; if (c > 2) this.set('cb', q.combo, `${c}<span>연속 타격</span>`, true);
     const d = districtAtPos(h.pos.x, h.pos.z); if (d && d !== this.lastDistrict && !m.active) { this.lastDistrict = d; q.district.textContent = DISTRICT_NAME[d]; q.district.classList.add('on'); setTimeout(() => q.district.classList.remove('on'), 2200); }
-    this.set('ck', q.clock, `${String(Math.floor(p.time)).padStart(2, '0')}:${String(Math.floor(p.time % 1 * 60)).padStart(2, '0')}  ${Math.round(h.speed * 3.6)} km/h`);
+    this.set('ck', q.clock, `${String(Math.floor(p.time)).padStart(2, '0')}:${String(Math.floor(p.time % 1 * 60)).padStart(2, '0')} · ${Math.round(h.speed * 3.6)} km/h`);
     q.vig.style.opacity = String(set.flashes ? clamp(w.combat.hurtT * 1.6 + (r < 0.3 ? 0.35 : 0), 0, 0.8) : r < 0.3 ? 0.25 : 0); q.lines.style.opacity = String(set.flashes ? clamp((h.speed - 34) / 45, 0, 0.55) : 0); q.noanchor.style.opacity = h.anchorMissing > 0 && !h.grounded ? '0.9' : '0'; this.flashT = Math.max(0, this.flashT - dt); q.flashp.style.opacity = String(this.flashT * 1.6);
     if (this.hintT > 0 && (this.hintT -= dt) <= 0) q.hint.hidden = true;
     // 월드 마커

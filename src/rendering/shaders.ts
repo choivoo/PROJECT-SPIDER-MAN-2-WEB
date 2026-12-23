@@ -58,7 +58,7 @@ export function facadeMaterial(cylinder: boolean) {
   const win = mix(sharp, cover, far).mul(side).mul(hasWin);
   const rnd = hash2(id.add(seed.mul(0.37))), rnd2 = hash2(id.mul(1.7).add(seed.mul(0.11)));
   const floorLit = hash2(vec2(id.y, seed)).mul(0.35);
-  const lit = step(float(0.88).sub(floorLit), rnd).mul(env.night);
+  const lit = step(float(0.97).sub(floorLit), rnd).mul(env.night);
   // 벽 마감
   const grime = mx_noise_float(vec3(u.mul(0.12), v.mul(0.05), seed)).mul(0.09).add(1);
   const course = brick.mul(smoothstep(0.42, 0.5, abs(fract(v.mul(3.2)).sub(0.5))).mul(0.12)).mul(smoothstep(0.4, 0.05, aa));
@@ -85,8 +85,8 @@ export function facadeMaterial(cylinder: boolean) {
   m.roughnessNode = mix(mix(0.9, 0.55, metal), 0.16, g);
   m.metalnessNode = metal.mul(0.35);
   const warm = mix(vec3(1.0, 0.74, 0.42), mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.86, 0.62), step(0.4, rnd2)), step(0.45, rnd2));
-  const litAmt = mix(lit, float(0.26).mul(env.night), far);
-  const night = warm.mul(win.mul(litAmt).mul(0.95).mul(rnd2.mul(0.7).add(0.5)).add(shopWin.mul(env.night).mul(1.1)));
+  const litAmt = mix(lit, float(0.2).mul(env.night), far);
+  const night = warm.mul(win.mul(litAmt).mul(0.6).mul(rnd2.mul(0.7).add(0.5)).add(shopWin.mul(env.night).mul(1.1)));
   m.emissiveNode = refl.mul(g).mul(fres.mul(0.75).add(0.1).add(glass.mul(0.2))).mul(float(1).sub(litAmt.mul(win).mul(0.7))).add(night).add(LAMP.mul(col).mul(lampGlow(positionWorld)).mul(1.4));
   return m;
 }

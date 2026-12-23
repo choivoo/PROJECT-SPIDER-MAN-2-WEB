@@ -1,5 +1,6 @@
 import './ui/style.css';
 import { Game } from './engine/Game';
+import { settingsStore, type Settings } from './core/profile';
 
 const boot = document.getElementById('boot')!, msg = document.getElementById('boot-msg')!, bar = document.getElementById('boot-bar')!;
 function fail(e: unknown) {
@@ -9,5 +10,6 @@ function fail(e: unknown) {
 }
 const game = new Game();
 (window as any).__game = game;
+(window as any).__setSettings = (s: Partial<Settings>) => settingsStore.setState(s);
 game.boot(document.getElementById('view') as HTMLCanvasElement, async (k, m) => { bar.style.width = `${k * 100}%`; msg.textContent = m; await new Promise((r) => setTimeout(r, 16)); }, fail)
   .then(() => { boot.classList.add('off'); setTimeout(() => (boot.hidden = true), 600); }).catch(fail);

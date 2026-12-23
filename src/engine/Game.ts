@@ -1,4 +1,4 @@
-import { ACESFilmicToneMapping, PCFShadowMap, RenderPipeline, Scene, SRGBColorSpace, WebGPURenderer } from 'three/webgpu';
+import { ACESFilmicToneMapping, PCFShadowMap, RenderPipeline, RenderTarget, Scene, SRGBColorSpace, WebGPURenderer } from 'three/webgpu';
 import * as TSL from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { GameLoop, FIXED_DT } from '../core/GameLoop';
@@ -30,12 +30,17 @@ export const PRESETS: Record<Exclude<Quality, 'auto'>, Preset> = {
 const mobile = () => matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
 
 export class Game {
+  /** 검증용(?offscreen): 캔버스 표시가 안 되는 환경에서 WebGPU 결과를 픽셀로 읽기 위한 대상 */
+  offscreen: RenderTarget | null = null;
   readonly scene = new Scene(); renderer!: WebGPURenderer; world!: World; views!: Views; rig!: CameraRig; hud!: Hud; menus!: Menus; saves!: SaveManager; audio = new AudioEngine(); loop!: GameLoop; mapImage!: HTMLCanvasElement; backendName = ''; playing = false; readonly input = new InputState(); private dev!: InputDevices; private touch!: TouchControls; private city!: CityView; private sky!: SkySystem; private life!: StreetLife; private fx = new Fx(); private pipe: RenderPipeline | null = null; private preset!: Preset; private hitstop = 0; private dyn = 1; private dynT = 0; private simDt = 0; private shotWanted = false; private hinted = 0;
 
   async boot(canvas: HTMLCanvasElement, progress: (k: number, msg: string) => Promise<void>, onError: (e: unknown) => void) {
     const q = new URLSearchParams(location.search);
     await progress(0.08, '저장 데이터 확인'); this.saves = await SaveManager.open(); settingsStore.setState({ ...defaultSettings(), ...(await this.saves.loadSettings()) }); if (q.get('quality')) settingsStore.setState({ quality: q.get('quality') as Quality });
-    await progress(0.16, '그래픽 장치 준비'); await this.initRenderer(canvas, q.has('webgl'));
+    await progress(0.16, '그래픽 장치 준비'); await this.initRenderer(canvas, q.has('webgl') || settingsStore.getState().renderer === 'webgl');
+    // 장치가 끊기면 진행을 저장하고, 다음 실행부터 WebGL2 를 쓴다
+    this.renderer.onDeviceLost = (i) => { if (i?.reason === 'destroyed') return; const st = { ...settingsStore.getState(), renderer: 'webgl' as const }; settingsStore.setState(st); void this.saves.saveSettings(st); if (this.playing) void this.autosave(); this.loop?.stop(); onError(new Error('그래픽 장치 연결이 끊겼습니다. 다시 불러오면 호환 모드로 시작합니다.')); };
+    if (q.has('offscreen')) { this.offscreen = new RenderTarget(innerWidth, innerHeight); this.renderer.setRenderTarget(this.offscreen); }
     await progress(0.3, '물리와 도시 생성'); this.world = await World.create(newProfile(), Number(q.get('seed')) || 7319);
     await progress(0.55, '도시 그리기'); this.city = new CityView(this.world.city); this.sky = new SkySystem(this.scene); this.life = new StreetLife(150, 90); this.scene.add(this.city.group, this.life.group, this.fx.group);
     await progress(0.7, '캐릭터 리깅과 동작 생성'); this.views = new Views(this.scene, this.world, this.fx); this.views.refreshSuits(); this.rig = new CameraRig(this.world); this.mapImage = drawCityMap(this.world.city);
