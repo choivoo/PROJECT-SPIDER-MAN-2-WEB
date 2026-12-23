@@ -1,0 +1,161 @@
+{
+ "format_version": "1.14.0",
+ "sound_definitions": {
+  "bellwarden.transform": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/transform"
+   ]
+  },
+  "bellwarden.revert": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/revert"
+   ]
+  },
+  "bellwarden.knell": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/knell"
+   ]
+  },
+  "bellwarden.knell_hit": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/knell_hit"
+   ]
+  },
+  "bellwarden.beam_start": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/beam_start"
+   ]
+  },
+  "bellwarden.beam_loop": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/beam_loop"
+   ]
+  },
+  "bellwarden.shield_open": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/shield_open"
+   ]
+  },
+  "bellwarden.shield_hit": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/shield_hit"
+   ]
+  },
+  "bellwarden.shield_loop": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/shield_loop"
+   ]
+  },
+  "bellwarden.blink": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/blink"
+   ]
+  },
+  "bellwarden.lift": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/lift"
+   ]
+  },
+  "bellwarden.hurl": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/hurl"
+   ]
+  },
+  "bellwarden.crash": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/crash"
+   ]
+  },
+  "bellwarden.hush": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/hush"
+   ]
+  },
+  "bellwarden.shockwave": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/shockwave"
+   ]
+  },
+  "bellwarden.drain_loop": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/drain_loop"
+   ]
+  },
+  "bellwarden.still": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/still"
+   ]
+  },
+  "bellwarden.attune": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/attune"
+   ]
+  },
+  "bellwarden.summon": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/summon"
+   ]
+  },
+  "bellwarden.carillon_step": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/carillon_step"
+   ]
+  },
+  "bellwarden.carillon_hurt": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/carillon_hurt"
+   ]
+  },
+  "bellwarden.carillon_death": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/carillon_death"
+   ]
+  },
+  "bellwarden.toll": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/toll"
+   ]
+  },
+  "bellwarden.last_descent": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/last_descent"
+   ]
+  },
+  "bellwarden.shatter": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/shatter"
+   ]
+  },
+  "bellwarden.power_down": {
+   "category": "player",
+   "sounds": [
+    "sounds/bellwarden/power_down"
+   ]
+  }
+ }
+}

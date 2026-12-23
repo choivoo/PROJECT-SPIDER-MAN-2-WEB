@@ -1,0 +1,213 @@
+{
+ "transform": {
+  "subtitle": "subtitles.bellwarden.transform",
+  "sounds": [
+   {
+    "name": "bellwarden:transform"
+   }
+  ]
+ },
+ "revert": {
+  "subtitle": "subtitles.bellwarden.revert",
+  "sounds": [
+   {
+    "name": "bellwarden:revert"
+   }
+  ]
+ },
+ "knell": {
+  "subtitle": "subtitles.bellwarden.knell",
+  "sounds": [
+   {
+    "name": "bellwarden:knell"
+   }
+  ]
+ },
+ "knell_hit": {
+  "subtitle": "subtitles.bellwarden.knell_hit",
+  "sounds": [
+   {
+    "name": "bellwarden:knell_hit"
+   }
+  ]
+ },
+ "beam_start": {
+  "subtitle": "subtitles.bellwarden.beam_start",
+  "sounds": [
+   {
+    "name": "bellwarden:beam_start"
+   }
+  ]
+ },
+ "beam_loop": {
+  "subtitle": "subtitles.bellwarden.beam_loop",
+  "sounds": [
+   {
+    "name": "bellwarden:beam_loop"
+   }
+  ]
+ },
+ "shield_open": {
+  "subtitle": "subtitles.bellwarden.shield_open",
+  "sounds": [
+   {
+    "name": "bellwarden:shield_open"
+   }
+  ]
+ },
+ "shield_hit": {
+  "subtitle": "subtitles.bellwarden.shield_hit",
+  "sounds": [
+   {
+    "name": "bellwarden:shield_hit"
+   }
+  ]
+ },
+ "shield_loop": {
+  "subtitle": "subtitles.bellwarden.shield_loop",
+  "sounds": [
+   {
+    "name": "bellwarden:shield_loop"
+   }
+  ]
+ },
+ "blink": {
+  "subtitle": "subtitles.bellwarden.blink",
+  "sounds": [
+   {
+    "name": "bellwarden:blink"
+   }
+  ]
+ },
+ "lift": {
+  "subtitle": "subtitles.bellwarden.lift",
+  "sounds": [
+   {
+    "name": "bellwarden:lift"
+   }
+  ]
+ },
+ "hurl": {
+  "subtitle": "subtitles.bellwarden.hurl",
+  "sounds": [
+   {
+    "name": "bellwarden:hurl"
+   }
+  ]
+ },
+ "crash": {
+  "subtitle": "subtitles.bellwarden.crash",
+  "sounds": [
+   {
+    "name": "bellwarden:crash"
+   }
+  ]
+ },
+ "hush": {
+  "subtitle": "subtitles.bellwarden.hush",
+  "sounds": [
+   {
+    "name": "bellwarden:hush"
+   }
+  ]
+ },
+ "shockwave": {
+  "subtitle": "subtitles.bellwarden.shockwave",
+  "sounds": [
+   {
+    "name": "bellwarden:shockwave"
+   }
+  ]
+ },
+ "drain_loop": {
+  "subtitle": "subtitles.bellwarden.drain_loop",
+  "sounds": [
+   {
+    "name": "bellwarden:drain_loop"
+   }
+  ]
+ },
+ "still": {
+  "subtitle": "subtitles.bellwarden.still",
+  "sounds": [
+   {
+    "name": "bellwarden:still"
+   }
+  ]
+ },
+ "attune": {
+  "subtitle": "subtitles.bellwarden.attune",
+  "sounds": [
+   {
+    "name": "bellwarden:attune"
+   }
+  ]
+ },
+ "summon": {
+  "subtitle": "subtitles.bellwarden.summon",
+  "sounds": [
+   {
+    "name": "bellwarden:summon"
+   }
+  ]
+ },
+ "carillon_step": {
+  "subtitle": "subtitles.bellwarden.carillon_step",
+  "sounds": [
+   {
+    "name": "bellwarden:carillon_step"
+   }
+  ]
+ },
+ "carillon_hurt": {
+  "subtitle": "subtitles.bellwarden.carillon_hurt",
+  "sounds": [
+   {
+    "name": "bellwarden:carillon_hurt"
+   }
+  ]
+ },
+ "carillon_death": {
+  "subtitle": "subtitles.bellwarden.carillon_death",
+  "sounds": [
+   {
+    "name": "bellwarden:carillon_death"
+   }
+  ]
+ },
+ "toll": {
+  "subtitle": "subtitles.bellwarden.toll",
+  "sounds": [
+   {
+    "name": "bellwarden:toll",
+    "attenuation_distance": 160
+   }
+  ]
+ },
+ "last_descent": {
+  "subtitle": "subtitles.bellwarden.last_descent",
+  "sounds": [
+   {
+    "name": "bellwarden:last_descent",
+    "attenuation_distance": 160
+   }
+  ]
+ },
+ "shatter": {
+  "subtitle": "subtitles.bellwarden.shatter",
+  "sounds": [
+   {
+    "name": "bellwarden:shatter",
+    "attenuation_distance": 160
+   }
+  ]
+ },
+ "power_down": {
+  "subtitle": "subtitles.bellwarden.power_down",
+  "sounds": [
+   {
+    "name": "bellwarden:power_down"
+   }
+  ]
+ }
+}
