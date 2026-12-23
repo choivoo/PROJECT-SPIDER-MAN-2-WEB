@@ -1,0 +1,13 @@
+import './ui/style.css';
+import { Game } from './engine/Game';
+
+const boot = document.getElementById('boot')!, msg = document.getElementById('boot-msg')!, bar = document.getElementById('boot-bar')!;
+function fail(e: unknown) {
+  console.error(e); boot.hidden = false; boot.classList.remove('off'); boot.classList.add('err');
+  msg.textContent = `게임을 계속할 수 없습니다.\n${e instanceof Error ? e.message : String(e)}\n새로고침하거나 최신 Chrome, Edge, Safari 에서 열어 주세요. 진행 상황은 저장되어 있습니다.`;
+  if (!document.getElementById('boot-re')) { const b = document.createElement('button'); b.id = 'boot-re'; b.className = 'btn'; b.textContent = '다시 불러오기'; b.onclick = () => location.reload(); msg.after(b); }
+}
+const game = new Game();
+(window as any).__game = game;
+game.boot(document.getElementById('view') as HTMLCanvasElement, async (k, m) => { bar.style.width = `${k * 100}%`; msg.textContent = m; await new Promise((r) => setTimeout(r, 16)); }, fail)
+  .then(() => { boot.classList.add('off'); setTimeout(() => (boot.hidden = true), 600); }).catch(fail);

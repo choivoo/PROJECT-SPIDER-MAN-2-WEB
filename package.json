@@ -1,0 +1,34 @@
+{
+  "name": "tetherline-mireu-harbor",
+  "private": true,
+  "version": "1.0.0-rc.1",
+  "type": "module",
+  "description": "테더라인: 미르항 - 오리지널 3D 웹 오픈월드 액션 게임",
+  "scripts": {
+    "dev": "vite --host",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --host --port 4173",
+    "test": "vitest run",
+    "test:e2e": "node src/tests/e2e/run.mjs",
+    "assets:export": "tsx tools/procedural-models/export-glb.ts",
+    "assets:validate": "tsx tools/asset-validation/validate.ts",
+    "city:report": "tsx tools/procedural-city/report.ts",
+    "verify": "npm run build && npm test && npm run city:report && npm run assets:validate"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
