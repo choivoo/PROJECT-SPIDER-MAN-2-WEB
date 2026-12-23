@@ -1,0 +1,16 @@
+{
+ "daerong": {"no": 1, "name": "대롱비", "tone": "breath", "base": [92, 48, 38, 62], "learn": {"1": "tap", "2": "reed_gust", "5": "second_wind", "8": "long_breath", "11": "gale_choir"}, "bloom": {"level": 8, "to": "daerong_b"}, "height": 0.75, "note": "귀가 갈대 피리처럼 비어 있다. 기분이 좋으면 달리면서 노래가 난다."},
+ "daerong_b": {"no": 2, "name": "대롱바람", "tone": "breath", "base": [112, 60, 47, 72], "learn": {"1": "tap", "2": "reed_gust", "5": "second_wind", "8": "long_breath", "11": "gale_choir"}, "height": 0.95, "note": "목둘레에 관이 돋아 혼자서도 합창을 한다."},
+ "geumjuri": {"no": 3, "name": "금줄이", "tone": "string", "base": [88, 52, 36, 58], "learn": {"1": "tap", "2": "pluck", "5": "tangle", "8": "lullaby", "11": "bowstorm"}, "bloom": {"level": 8, "to": "geumjuri_b"}, "height": 1.35, "note": "뿔 사이에 빛줄이 걸려 있다. 새벽이면 이슬이 줄을 타고 소리를 낸다."},
+ "geumjuri_b": {"no": 4, "name": "금줄마루", "tone": "string", "base": [106, 65, 45, 67], "learn": {"1": "tap", "2": "pluck", "5": "tangle", "8": "lullaby", "11": "bowstorm"}, "height": 1.55, "note": "줄이 일곱으로 늘었다. 언덕 하나를 재울 만큼 깊은 가락을 켠다."},
+ "dungduri": {"no": 5, "name": "둥두리", "tone": "drum", "base": [108, 50, 48, 44], "learn": {"1": "tap", "2": "thump", "5": "steady_beat", "8": "rumble", "11": "great_drum"}, "bloom": {"level": 8, "to": "dungduri_b"}, "height": 0.85, "note": "머리의 북채로 제 배를 두드린다. 박자를 틀리면 시무룩해한다."},
+ "dungduri_b": {"no": 6, "name": "둥두장군", "tone": "drum", "base": [132, 62, 60, 51], "learn": {"1": "tap", "2": "thump", "5": "steady_beat", "8": "rumble", "11": "great_drum"}, "height": 0.95, "note": "어깨에 갑옷판이 솟았다. 걸음마다 땅이 박자를 맞춘다."},
+ "solpiri": {"no": 7, "name": "솔피리", "tone": "breath", "base": [74, 46, 34, 68], "learn": {"1": "reed_gust", "4": "tap", "6": "long_breath"}, "height": 0.9, "note": "부리가 피리다. 갈대밭에서 서로 음을 주고받으며 길을 찾는다."},
+ "silnabi": {"no": 8, "name": "실나비", "tone": "string", "base": [70, 50, 32, 66], "learn": {"1": "pluck", "4": "tangle", "7": "lullaby"}, "height": 0.95, "note": "날개맥이 가는 현이다. 날갯짓이 곧 연주다."},
+ "bukdeung": {"no": 9, "name": "북등이", "tone": "drum", "base": [112, 46, 60, 34], "learn": {"1": "thump", "5": "steady_beat", "7": "rumble"}, "height": 0.52, "note": "등에 북이 얹힌 바위. 비 오는 날이면 온 언덕이 두근거린다."},
+ "yeongrong": {"no": 10, "name": "영롱이", "tone": "glass", "base": [84, 48, 52, 42], "learn": {"1": "glint", "5": "afterring", "7": "chime_rain"}, "height": 0.7, "note": "지나간 소리를 껍데기에 모아 두었다가 밤에 다시 들려준다."},
+ "dallang": {"no": 11, "name": "달랑이", "tone": "glass", "base": [76, 54, 38, 60], "learn": {"1": "glint", "4": "chime_rain", "7": "afterring"}, "height": 0.95, "note": "바람이 없는 동굴에서도 스스로 흔들려 길을 알린다."},
+ "jongge": {"no": 12, "name": "종지기게", "tone": "deep", "base": [98, 50, 58, 38], "learn": {"1": "low_hum", "5": "muffle", "8": "undertow"}, "height": 0.65, "note": "버려진 종을 집으로 삼는다. 금이 간 종일수록 아낀다."},
+ "ungdorong": {"no": 13, "name": "웅도롱", "tone": "deep", "base": [86, 54, 40, 54], "learn": {"1": "low_hum", "4": "muffle", "7": "undertow"}, "height": 0.4, "note": "목을 부풀려 낮게 웅웅댄다. 벽 너머의 모양을 소리로 본다."},
+ "meokmeok": {"no": 14, "name": "먹먹이", "tone": "deep", "base": [330, 52, 50, 58], "learn": {"1": "low_hum", "2": "hush", "3": "undertow", "4": "cracked_toll"}, "boss": true, "cracks": 5, "height": 3.6, "note": "종바위의 오래된 종. 금이 간 뒤 아픈 소리를 숨기려 스스로를 솜으로 감쌌다."}
+}

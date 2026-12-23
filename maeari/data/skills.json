@@ -1,0 +1,23 @@
+{
+ "tap": {"name": "톡 건드리기", "tone": "", "power": 34, "beat": 80, "target": "enemy", "anim": "attack", "vfx": "slash", "desc": "가볍고 빠른 몸짓."},
+ "reed_gust": {"name": "갈대바람", "tone": "breath", "power": 46, "beat": 100, "target": "enemy", "anim": "cast", "vfx": "bolt", "desc": "관에서 뿜은 바람 한 줄기."},
+ "long_breath": {"name": "긴 숨", "tone": "breath", "power": 36, "beat": 125, "target": "enemies", "anim": "cast", "vfx": "wave", "desc": "모든 적을 쓸어내는 바람."},
+ "second_wind": {"name": "숨 고르기", "tone": "breath", "heal": 0.34, "beat": 105, "target": "ally", "anim": "cast", "vfx": "heal", "desc": "아군 하나의 기운을 되살린다."},
+ "gale_choir": {"name": "돌풍 합창", "tone": "breath", "power": 82, "beat": 145, "crack": 2, "target": "enemy", "anim": "cast", "vfx": "beam", "desc": "여러 관이 한꺼번에 울린다."},
+ "pluck": {"name": "튕기기", "tone": "string", "power": 44, "beat": 92, "target": "enemy", "anim": "cast", "vfx": "bolt", "desc": "팽팽한 빛줄을 튕긴다."},
+ "tangle": {"name": "줄 얽기", "tone": "string", "power": 26, "beat": 100, "target": "enemy", "status": "slow", "turns": 3, "anim": "cast", "vfx": "thread", "desc": "빛줄로 묶어 느리게 만든다."},
+ "lullaby": {"name": "자장 가락", "tone": "string", "heal": 0.2, "beat": 125, "target": "allies", "anim": "cast", "vfx": "heal", "desc": "아군 모두를 다독인다."},
+ "bowstorm": {"name": "활 폭풍", "tone": "string", "power": 56, "beat": 145, "target": "enemies", "anim": "cast", "vfx": "thread", "desc": "수많은 줄이 한꺼번에 내리친다."},
+ "thump": {"name": "쿵 울리기", "tone": "drum", "power": 50, "beat": 105, "target": "enemy", "anim": "attack", "vfx": "burst", "desc": "배를 울려 들이받는다."},
+ "steady_beat": {"name": "든든한 박자", "tone": "drum", "beat": 85, "target": "allies", "status": "ward", "turns": 2, "anim": "cast", "vfx": "ward", "desc": "아군 모두의 피해를 줄인다."},
+ "rumble": {"name": "땅울림", "tone": "drum", "power": 38, "beat": 125, "target": "enemies", "anim": "attack", "vfx": "quake", "desc": "바닥을 흔들어 모두를 친다."},
+ "great_drum": {"name": "큰북 일격", "tone": "drum", "power": 94, "beat": 160, "crack": 2, "target": "enemy", "anim": "attack", "vfx": "burst", "desc": "온몸의 무게를 실은 한 박."},
+ "glint": {"name": "반짝 파편", "tone": "glass", "power": 45, "beat": 96, "target": "enemy", "anim": "cast", "vfx": "shard", "desc": "맑은 파편을 날린다."},
+ "chime_rain": {"name": "풍경비", "tone": "glass", "power": 37, "beat": 125, "target": "enemies", "anim": "cast", "vfx": "shard", "desc": "유리 방울이 쏟아진다."},
+ "afterring": {"name": "잔향 새기기", "tone": "glass", "power": 24, "beat": 100, "target": "enemy", "status": "echo", "turns": 3, "anim": "cast", "vfx": "ring", "desc": "차례마다 울리는 잔향을 남긴다."},
+ "low_hum": {"name": "낮은 울림", "tone": "deep", "power": 47, "beat": 102, "target": "enemy", "anim": "cast", "vfx": "ring", "desc": "뼛속까지 닿는 저음."},
+ "muffle": {"name": "귀 먹먹", "tone": "deep", "power": 28, "beat": 100, "target": "enemy", "status": "mute", "turns": 3, "anim": "cast", "vfx": "ring", "desc": "상대의 소리를 눌러 약하게 한다."},
+ "undertow": {"name": "밑물살", "tone": "deep", "power": 39, "beat": 125, "target": "enemies", "anim": "cast", "vfx": "wave", "desc": "가라앉는 소리로 모두를 끌어당긴다."},
+ "hush": {"name": "고요의 장막", "tone": "deep", "power": 38, "beat": 130, "target": "enemies", "status": "mute", "turns": 2, "anim": "cast", "vfx": "wave", "desc": "모든 소리가 솜에 싸인다."},
+ "cracked_toll": {"name": "금 간 종소리", "tone": "deep", "power": 74, "beat": 150, "target": "enemy", "anim": "attack", "vfx": "quake", "desc": "아픈 종이 크게 한 번 운다."}
+}

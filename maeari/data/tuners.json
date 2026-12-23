@@ -1,0 +1,5 @@
+{
+ "dodam": {"name": "도담", "person": "dodam", "party": [["$rival", 2]], "win": "하, 박자가 딱 맞았네! 인정.", "lose": "괜찮아? 숨 돌리고 다시 해 보자."},
+ "fisher": {"name": "낚시꾼 바우", "person": "fisher", "party": [["jongge", 4], ["bukdeung", 4]], "win": "허허, 낚싯줄보다 질긴 녀석들이군!", "lose": "서두르지 말게. 물때는 또 오니까."},
+ "keeper": {"name": "갈대지기 서린", "person": "keeper", "party": [["solpiri", 6], ["silnabi", 6], ["yeongrong", 6]], "win": "세 음색이 하나로 들렸어요. 지나가세요.", "lose": "서로의 소리를 조금 더 들어 보세요."}
+}

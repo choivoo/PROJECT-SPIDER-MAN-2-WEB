@@ -1,0 +1,39 @@
+config_version=5
+
+[application]
+config/name="메아리 군도"
+config/description="오리지널 3D 몬스터 수집 RPG"
+config/version="0.1.0"
+run/main_scene="res://scenes/title.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+boot_splash/bg_color=Color(0.07, 0.12, 0.17, 1)
+boot_splash/show_image=false
+
+[autoload]
+Db="*res://scripts/core/db.gd"
+Look="*res://scripts/core/look.gd"
+Sound="*res://scripts/core/sound.gd"
+Game="*res://scripts/core/game.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+theme/custom_font="res://assets/fonts/Pretendard-Regular.otf"
+
+[layer_names]
+3d_physics/layer_1="world"
+3d_physics/layer_2="actor"
+
+[physics]
+common/physics_interpolation=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3

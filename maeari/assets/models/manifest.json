@@ -1,0 +1,324 @@
+{
+ "creatures/bukdeung.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "ae1b3f0d17194228"
+ },
+ "creatures/daerong.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "9435ff1f934b4437"
+ },
+ "creatures/daerong_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "a20ef241e3844487"
+ },
+ "creatures/dallang.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "f1597919be543ac6"
+ },
+ "creatures/dungduri.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "160ea78f0549ea36"
+ },
+ "creatures/dungduri_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "ead04a064f6a58d4"
+ },
+ "creatures/geumjuri.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "91a4c4ae7a2a9f44"
+ },
+ "creatures/geumjuri_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "3a731b287a50c214"
+ },
+ "creatures/jongge.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "dd679a57cfbcef01"
+ },
+ "creatures/meokmeok.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "bc68398b366acc13"
+ },
+ "creatures/silnabi.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "db584e878aa9b5ea"
+ },
+ "creatures/solpiri.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "6f501381b696751a"
+ },
+ "creatures/ungdorong.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "3261a98434b9743d"
+ },
+ "creatures/yeongrong.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "d38f8b098c4c2d3d"
+ },
+ "people/child.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "d84dc3790d579eac"
+ },
+ "people/dodam.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "e80e14b0cb506ed7"
+ },
+ "people/elder.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "42b152df5e76b0ba"
+ },
+ "people/fisher.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "e6d070e54dc36caf"
+ },
+ "people/haewon.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "e894b8545fd53bad"
+ },
+ "people/keeper.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "87ee3b175350870e"
+ },
+ "people/mira.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "b8a9c8cfefb6a179"
+ },
+ "people/naru_a.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "3000b5b8280db7a8"
+ },
+ "people/naru_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "d6d24b8f6ec1e50b"
+ },
+ "props/bell_tower.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "0f637c9b1c27274a"
+ },
+ "props/boat.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "9c8d3c34f7bee4a2"
+ },
+ "props/cave_gate.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "58562e99e7a51a56"
+ },
+ "props/chest.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "8c5998839253d127"
+ },
+ "props/crystal.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "fc9977fa6f62021f"
+ },
+ "props/fence.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "351072aa30f1c144"
+ },
+ "props/hall.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "8c2a6298d29c558d"
+ },
+ "props/house_plum.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "bf020bc4862c37e3"
+ },
+ "props/house_rust.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "e13d6c97aab1d731"
+ },
+ "props/house_teal.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "c1035e016d28441e"
+ },
+ "props/lantern.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "858ce3e2ef15f966"
+ },
+ "props/listening_stone.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "c4195cfd7925c96e"
+ },
+ "props/pier.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "d92e78691006335d"
+ },
+ "props/reeds.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "6721b466f0ae66f3"
+ },
+ "props/rock_a.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "be04fada2828e7b6"
+ },
+ "props/rock_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "5075957afb231705"
+ },
+ "props/rock_c.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "f48d7e0a236f3247"
+ },
+ "props/sign.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "2fc0feb1684b36e0"
+ },
+ "props/stalagmite.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "19659c65fedc7b58"
+ },
+ "props/tree_a.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "5da0759ae7e4aa24"
+ },
+ "props/tree_b.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "934370ae83079fc4"
+ },
+ "props/tree_c.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "69e09abacb54d24a"
+ },
+ "props/willow.glb": {
+  "license": "project-original",
+  "source": "tools/model_forge",
+  "author": "project",
+  "approved": true,
+  "sha": "b640e81f8fb314fe"
+ }
+}

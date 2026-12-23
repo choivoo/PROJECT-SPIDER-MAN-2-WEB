@@ -1,0 +1,11 @@
+.godot/
+build/
+__pycache__/
+*.tmp
+# never commit game dumps or other people's assets
+input/
+*.nds
+*.3ds
+*.cia
+*.cci
+*.zip

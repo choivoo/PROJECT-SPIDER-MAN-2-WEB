@@ -1,0 +1,6 @@
+{
+ "honey_tea": {"name": "꿀차", "heal": 60, "desc": "울림이 하나의 체력을 60 되살린다."},
+ "warm_broth": {"name": "따뜻한 국물", "heal": 160, "desc": "울림이 하나의 체력을 160 되살린다."},
+ "clear_drop": {"name": "맑은 물방울", "cure": true, "heal": 20, "desc": "나쁜 상태를 모두 씻어 낸다."},
+ "wake_bell": {"name": "깨움 방울", "revive": 0.5, "desc": "쓰러진 울림이를 절반의 체력으로 깨운다."}
+}

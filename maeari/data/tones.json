@@ -1,0 +1,8 @@
+{"order": ["drum", "glass", "string", "breath", "deep"],
+ "tones": {
+  "drum": {"name": "북", "color": "#e2593f", "note": "북소리는 유리를 깨뜨린다"},
+  "glass": {"name": "유리", "color": "#9f8cf0", "note": "유리는 현을 끊는다"},
+  "string": {"name": "현", "color": "#e9b13f", "note": "현은 숨을 붙잡는다"},
+  "breath": {"name": "숨", "color": "#4fc0b4", "note": "숨은 심연을 흩는다"},
+  "deep": {"name": "심", "color": "#5470d6", "note": "심연은 북소리를 삼킨다"}},
+ "strong": 1.5, "weak": 0.7}
