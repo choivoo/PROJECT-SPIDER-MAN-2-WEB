@@ -19,6 +19,8 @@
 
 Netlify 프로젝트 `tetherline-mireu-harbor`, https://tetherline-mireu-harbor.netlify.app
 
+무료 플랜이 오른쪽 아래에 넣는 배지는 끌 수 없어서, 배지가 있으면 `.badge` 스타일이 버튼을 위로 올립니다.
+
 로컬에서 `npm run build`로 만든 `dist/`를 올립니다. GitHub와 연결된 자동 배포는 아니므로, 코드를 바꾸면 다시 올려야 합니다.
 
 ## 확인하지 못한 것
