@@ -117,7 +117,7 @@ export class Story {
   stage_(k) { const n = NAMES[k]?.[1], m = this.g.party.men, a = k === 'S' ? m.chae : k === 'S0' ? this.echo : n?.[0] === '@' ? m[n.slice(1)] : null; return a?.root.visible ? a : null; }
   // a line over play, without stopping it
   say(who, text, sec = 3.6) { this.sayT = sec; this.T.sub(text, NAMES[who]?.[0]); }
-  goal(t, sub, p) { this.T.quest(t, sub); this.mk = p ? V(p[0], p[2] ?? this.gy(p[0], p[1]), p[1]) : null; this.mkR = p ? p[3] ?? this.ch.where?.(this) ?? this.s.reg : null; }
+  goal(t, sub, p) { this.T.quest(t, sub); this.mk = p ? V(p[0], p[2] ?? this.gy(p[0], p[1]), p[1]) : null; this.mkR = p ? p[3] ?? this.g.town.id : null; }
   // the goal lies in another land
   get away() { return this.mk && this.mkR && this.mkR !== this.g.town.id; }
   put(x, z, yaw = 0, y) { const p = this.g.me; p.stop(); p.air = false; p.vy = 0; p.pos.set(x, y ?? this.gy(x, z), z); p.floor = p.pos.y; p.yaw = yaw; if (!this.cut_) this.g.camc.snap(); return p; }

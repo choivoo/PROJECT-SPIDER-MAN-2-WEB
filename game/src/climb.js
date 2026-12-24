@@ -1,6 +1,6 @@
 // Getting about: walls that can be climbed, water that can be swum, the long glide down, and what a fall costs.
 import { CH, NCH } from './rig.js'; import { clamp, damp, lerp, wrap } from './util.js'; import { WHITE } from './vfx.js';
-const UPV = 2.7, SIDE = 2.1, SWIM = 3.4, DEEP = 1.02;
+const SOFT = { c: [.35, .6, .6], h: [.7, .95, .95], k: 0 }, UPV = 2.7, SIDE = 2.1, SWIM = 3.4, DEEP = .92;
 export class Climb {
   constructor(g) { this.g = g; this.on = null; this.push = 0; g.onLand = (p, v) => this.land(p, v); }
   get wall() { return this.on; }
@@ -10,7 +10,7 @@ export class Climb {
     if (this.on) return this.hang(p, inp, a, m); if (p.swim) return this.swim(p, inp, a, m);
     // the second press of the jump button in the air opens the glide; another one folds it
     if (p.air && inp.pressed.jump && p.name !== 'plunge') { if (p.name === 'glide') { p.buf = null; p.play('fall', { fade: .15 }); return false; } if (p.pos.y - p.floor > 2.2 && p.stam > 8 && (!p.clip || ['jump', 'fall', 'airDash'].includes(p.name))) { p.buf = null; p.play('glide', { fade: .15 }); p.vy = Math.max(p.vy, -1.5); g.audio.play('wind'); return true; } }
-    if (p.name === 'glide') { p.stam -= 7 * g.dt_; p.stamWait = .4; if (p.stam <= 0) { p.stam = 0; p.play('fall', { fade: .15 }); } }
+    if (p.name === 'glide') { p.stam -= 5 * g.dt_; p.stamWait = .4; if (p.stam <= 0) { p.stam = 0; p.play('fall', { fade: .15 }); } }
     if (!T.climbable || a === null || m < .5 || p.dead) { this.push = 0; return false; } const free = !p.clip || ['jump', 'fall', 'glide', 'land'].includes(p.name); if (!free) { this.push = 0; return false; }
     const w = this.face(p, a); if (!w) { this.push = 0; return false; } this.push += g.dt_; if (this.push > (p.air ? .03 : .22) && p.stam > 12) { this.grab(p, w); return true; } return false;
   }
@@ -36,13 +36,13 @@ export class Climb {
   // after everybody has moved
   update(p, dt) {
     const T = this.g.town; if (!T?.on || T.water === undefined || p.climb) { p.swim = false; return; } const wet = !T.wet || T.wet(p.pos.x, p.pos.z), f = T.at(p.pos.x, p.pos.z, p.pos.y + .1), deep = wet && T.water - f > DEEP + .12; if (!deep) { if (p.swim) { p.swim = false; p.setFrom(.2); } if (!p.air && !p.dead && (!wet || p.pos.y > T.water - .4)) (this.dry ??= p.pos.clone()).copy(p.pos); return; }
-    if (!p.swim && p.pos.y > T.water - DEEP + .15) return; if (!p.swim) { p.swim = true; p.air = false; p.vy = 0; if (p.clip && !p.dead) p.stop(); p.setFrom(.25); const q = p.at(0, 0, 0).setY(T.water); this.g.vfx.ring(q, 2.6, .6, WHITE); this.g.vfx.smoke(q, 8, 3); this.g.audio.play('splash', p.pos); } p.floor = T.water - DEEP; p.pos.y = damp(p.pos.y, p.floor + Math.sin(this.g.t * 1.6) * .05, 8, dt); if (this.v > .2 && Math.random() < dt * 6) this.g.vfx.ring(p.at(0, 0, 0).setY(T.water + .03), 1.3, .8, WHITE);
+    if (!p.swim && p.pos.y > T.water - DEEP + .15) return; if (!p.swim) { p.swim = true; p.air = false; p.vy = 0; if (p.clip && !p.dead) p.stop(); p.setFrom(.25); const q = p.at(0, 0, 0).setY(T.water); this.g.vfx.ring(q, 1.8, .6, SOFT); this.g.vfx.smoke(q, 8, 3); this.g.audio.play('splash', p.pos); } p.floor = T.water - DEEP; p.pos.y = damp(p.pos.y, p.floor + Math.sin(this.g.t * 1.6) * .05, 8, dt); if (this.v > .2 && Math.random() < dt * 6) this.g.vfx.ring(p.at(0, 0, 0).setY(T.water + .03), .8, .7, SOFT);
   }
   land(p, vy) { if (!vy || vy > -19 || p.name === 'plunge' || p.dead || p.remote) return; const d = Math.round(p.maxHp * clamp((-vy - 18) / 26, .04, .85)); p.hp = Math.max(1, p.hp - d); this.g.hud.num(p.at(0, 1.6, 0), d, 'p'); this.g.camc.shake(.5); this.g.vfx.smoke(p.at(0, .2, 0), 10, 3); this.g.audio.play('thud', p.pos); this.g.post.hurt = 1; p.play('down'); p.inv = 1; }
   // ---- how it looks
   pose(p, dt, o) {
     const S = (n, ...v) => v.forEach((x, i) => o[CH[n][0] + i] = x), t = this.ph = (this.ph ?? 0) + dt * (.8 + (this.v ?? 0) * 2.2);
-    if (p.swim) { const mv = clamp(this.v ?? 0), k = Math.sin(t * 1.6), k2 = Math.cos(t * 1.6); S('hp', 0, -.05 - .10 * mv, 0); S('hr', 20 + 34 * mv, 0, 0); S('s', 6, 0, k * 4); S('hd', -14 - 26 * mv, 0, 0); S('rh', -.34 - .20 * k, .10 - .06 * k2, .46 + .16 * k2); S('lh', .34 + .20 * k, .10 - .06 * k2, .46 + .16 * k2); S('w', -.1, .3, -.95); S('rf', -.02, .16 + .08 * k, -.34 * mv - .1, -6, 50); S('lf', .02, .16 - .08 * k, -.34 * mv - .1, 6, 50); S('grip', 0); return o; }
+    if (p.swim) { const mv = clamp(this.v ?? 0), k = Math.sin(t * 1.6), k2 = Math.cos(t * 1.6); S('hp', 0, -.02 + .16 * mv, 0); S('hr', 16 + 44 * mv, 0, 0); S('s', 6, 0, k * 4); S('hd', -14 - 34 * mv, 0, 0); S('rh', -.34 - .20 * k, .10 - .06 * k2, .46 + .16 * k2); S('lh', .34 + .20 * k, .10 - .06 * k2, .46 + .16 * k2); S('w', -.1, .3, -.95); S('rf', -.02, .16 + .08 * k, -.34 * mv - .1, -6, 50); S('lf', .02, .16 - .08 * k, -.34 * mv - .1, 6, 50); S('grip', 0); return o; }
     const c = Math.sin(t * 2.4) * clamp(this.v ?? 0), up = this.over ? clamp(this.over - 1) : 0; S('hp', c * .03, -.10 + up * .06, -.02); S('hr', -4 + up * 34, c * 6, 0); S('s', -6 + up * 26, c * 5, 0); S('hd', -22 + up * 20, 0, 0); S('rh', -.24, lerp(.40 + c * .16, -.46, up), .34); S('lh', .24, lerp(.40 - c * .16, -.46, up), .34); S('w', -.25, .10, -.96); S('rf', -.08, lerp(.34 + c * .14, .55, up), .16, -14, 34); S('lf', .08, lerp(.34 - c * .14, .05, up), .16 - up * .2, 14, 34); S('grip', 0); return o;
   }
 }
