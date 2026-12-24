@@ -1,4 +1,4 @@
-// How 쇄명 looks on screen: face-only shading, skin and rim tones, the lighter mesh for play distance, gaze, blinking and lip movement.
+// How 채운 looks on screen: face-only shading, skin and rim tones, the lighter mesh for play distance, gaze, blinking and lip movement.
 import * as THREE from 'three';
 import { VRMUtils } from '@pixiv/three-vrm';
 import { clamp, damp, rand, wrap } from './util.js'; import { CAST } from './cast.js';
@@ -11,7 +11,7 @@ const VOW = ['aa', 'ee', 'aa', 'ee', 'oh', 'ee', 'oh', 'ee', 'oh', 'aa', 'ee', '
 export const mouthOf = ch => { const c = ch.charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? VOW[Math.floor(c % 588 / 28)] : null; };
 
 export class Look {
-  constructor(gltf, alt, who = 'soe') {
+  constructor(gltf, alt, who = 'chae') {
     const rim = new THREE.Color(CAST[who].tint);
     const v = this.vrm = gltf.userData.vrm; this.u = { uHI: { value: new THREE.Matrix4() }, uL: { value: new THREE.Vector3(0, .5, 1) } }; this.lods = []; this.far = false; this.gaze = new THREE.Object3D(); this.gz = new THREE.Vector3(0, 1.4, 5); this.sac = new THREE.Vector3(); this.sacT = 1; this.blink = 2; this.ex = {}; this.mood = null; this.say = null; v.lookAt && (v.lookAt.target = this.gaze);
     const wait = [], hold = new Set(); v.scene.traverse(o => { if (o.isMesh && o.geometry.userData.lod !== undefined) { hold.add(o.geometry); wait.push(gltf.parser.getDependency('accessor', o.geometry.userData.lod).then(a => this.lods.push([o.geometry, o.geometry.index, a]))); } }); this.ready = Promise.all(wait);
@@ -20,7 +20,7 @@ export class Look {
       for (const m of L) { if (alt && m.color) m.color.multiply(new THREE.Color(.80, .72, 1)); if (!m.isMToonMaterial || m.lk) continue; m.lk = 1; m.giEqualizationFactor = .9; const n = m.name;
         if (/Face_(Eye|Brow|High)/.test(n)) patch(m, 'eye', h => { h.fragmentShader = h.fragmentShader.replace(/texture2D\( map, (\w+) \)/g, 'texture2D( map, $1, -1.6 )'); }); /* crisper eyes at a distance */
         if (m.isOutline) continue;
-        if (SKIN.test(n)) this.skin(m, /Face_/.test(n)); else if (/^(Fringe|HairFront)/.test(n)) m.parametricRimColorFactor.set(0, 0, 0); else if (HAIR.test(n)) { if (who === 'soe') m.parametricRimColorFactor.set(.62, .15, .17); else m.parametricRimColorFactor.copy(rim).multiplyScalar(.55); m.parametricRimFresnelPowerFactor = 4.2; m.rimLightingMixFactor = .7; } else if (/^(Cloth|Corsage|Acc)/.test(n)) { m.parametricRimColorFactor.set(.30, .20, .27); m.parametricRimFresnelPowerFactor = 3.6; m.rimLightingMixFactor = .7; } } });
+        if (SKIN.test(n)) this.skin(m, /Face_/.test(n)); else if (/^(Fringe|HairFront)/.test(n)) m.parametricRimColorFactor.set(0, 0, 0); else if (HAIR.test(n)) { if (who === 'chae') m.parametricRimColorFactor.set(.66, .22, .34); else m.parametricRimColorFactor.copy(rim).multiplyScalar(.55); m.parametricRimFresnelPowerFactor = 4.2; m.rimLightingMixFactor = .7; } else if (/^(Cloth|Corsage|Acc)/.test(n)) { m.parametricRimColorFactor.set(.30, .20, .27); m.parametricRimFresnelPowerFactor = 3.6; m.rimLightingMixFactor = .7; } } });
   }
   // the scene light is pink: skin gets its pale tone back.  The face ignores its own bumps and is lit by one clean edge that travels with the light's angle.
   skin(m, face) {

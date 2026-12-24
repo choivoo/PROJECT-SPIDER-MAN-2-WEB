@@ -168,6 +168,6 @@ export class Region {
   dry_(cam) { return this.cells.filter(c => c.g).sort((a, b) => this.dist(a, cam.position) - this.dist(b, cam.position)).slice(2).map(c => c.g); }
   update(dt, p, q) { this.stream(p); for (const c of this.cells) if (c.g) c.g.visible = this.want(c, p); this.glow(dt, p); this.live?.(dt, p, q); }
   // one real light follows the closest lamp
-  glow(dt, p) { if (!this.lamp) { this.lamp = new THREE.PointLight(0xff7a4a, 0, 9, 1.4); this.game.scene.add(this.lamp); } let b = null, bd = 90; for (const l of this.lamps) { const d = (l.p.x - p.x) ** 2 + (l.p.z - p.z) ** 2 + (l.p.y - p.y - 1.2) ** 2 * .5; if (d < bd) { bd = d; b = l; } } const L = this.lamp; if (b) { L.position.lerp(b.p, 1 - Math.exp(-dt * 5)); L.color.setRGB(...b.col.map(v => v * .8 + .2)); } L.intensity += ((b ? 7 * b.k * (1 - bd / 90) : 0) - L.intensity) * (1 - Math.exp(-dt * 5)); }
-  lampOn(v) { if (this.lamp) this.lamp.visible = v; }
+  glow(dt, p) { if (!this.game.lampL) { this.game.lampL = new THREE.PointLight(0xff7a4a, 0, 9, 1.4); this.game.scene.add(this.game.lampL); } let b = null, bd = 90; for (const l of this.lamps) { const d = (l.p.x - p.x) ** 2 + (l.p.z - p.z) ** 2 + (l.p.y - p.y - 1.2) ** 2 * .5; if (d < bd) { bd = d; b = l; } } const L = this.game.lampL; if (b) { L.position.lerp(b.p, 1 - Math.exp(-dt * 5)); L.color.setRGB(...b.col.map(v => v * .8 + .2)); } L.intensity += ((b ? 7 * b.k * (1 - bd / 90) : 0) - L.intensity) * (1 - Math.exp(-dt * 5)); }
+  lampOn(v) { if (this.game.lampL) this.game.lampL.visible = v; }
 }

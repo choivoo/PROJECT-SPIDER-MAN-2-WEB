@@ -161,4 +161,4 @@ export const SEREIN = share({
   intro: introOf(SR, { rh: [-.14, .10, .24] }), win: winOf(SS, { rh: [-.22, -.06, .20], lh: [.12, -.02, .26] }),
 });
 export const SPOSE = { stand: SS, ready: SR };
-export { cam, leaves, water, zap, ray, hands, aim, soon, up, spk };
+export { cam, leaves, water, zap, ray, hands, aim, soon, up, spk, cut, jab, share, introOf, winOf, ult, hitAt, FW, SH }; export const landOf = land;

@@ -6,23 +6,23 @@ import { WHITE, GOLD } from './vfx.js';
 import { clamp } from './util.js';
 export const MAX = 3, CD = .9;
 export class Party {
-  constructor(g) { this.g = g; this.ids = ['soe']; this.own = ['soe']; this.men = {}; this.buf = {}; this.got = {}; this.actors = []; this.cd = 0; this.sh = 0; this.chainT = 0; this.combo = 0; }
+  constructor(g) { this.g = g; this.ids = ['chae']; this.own = ['chae']; this.men = {}; this.buf = {}; this.got = {}; this.actors = []; this.cd = 0; this.sh = 0; this.chainT = 0; this.combo = 0; }
   // ---- files.  The first character is part of the start; the others arrive when somebody needs them
   bytes(who) { return this.buf[who] ??= fetch(CAST[who].glb).then(r => { if (!r.ok) throw new Error(who + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { delete this.buf[who]; throw e; }); }
-  load(who, slot = 'me') { const k = slot + ':' + who; return this.got[k] ??= this.bytes(who).then(b => this.g.vrm(slot === 'mate' && who === 'soe', b, who)).then(v => { const p = new Player(this.g, v, { remote: slot === 'mate', id: slot, who }); p.root.visible = false; p.vis = 0; this.g.outline(v); if (slot === 'me') { this.men[who] = p; this.tune(p); p.reset(); } return p; }).catch(e => { delete this.got[k]; throw e; }); }
+  load(who, slot = 'me') { const k = slot + ':' + who; return this.got[k] ??= this.bytes(who).then(b => this.g.vrm(slot === 'mate' && who === 'chae', b, who)).then(v => { const p = new Player(this.g, v, { remote: slot === 'mate', id: slot, who }); p.root.visible = false; p.vis = 0; this.g.outline(v); if (slot === 'me') { this.men[who] = p; this.tune(p); p.reset(); } return p; }).catch(e => { delete this.got[k]; throw e; }); }
   get list() { return this.ids.map(w => this.men[w]).filter(Boolean); }
   get alive() { return this.list.filter(p => !p.dead); }
   has(w) { return this.ids.includes(w); }
   // numbers from levels, equipment and shards; growth.js puts them together
-  tune(p) { const s = this.g.growth?.stats(p.who) ?? { hp: p.def.hp, pow: p.def.atk ?? 1, armor: p.def.armor ?? 1 }, f = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp0 = p.maxHp = s.hp; p.hp = p.dead ? 0 : Math.round(s.hp * f); p.pow = s.pow; p.armor = s.armor; p.crit = s.crit; p.critD = s.critD; p.cdr = s.cdr; p.regen = s.regen; p.setK = s.set; }
+  tune(p) { const s = this.g.growth?.stats(p.who) ?? { hp: p.def.hp, pow: p.def.atk ?? 1, armor: p.def.armor ?? 1 }, f = p.maxHp ? p.hp / p.maxHp : 1; p.maxHp0 = p.maxHp = s.hp; p.hp = p.dead ? 0 : Math.round(s.hp * f); p.pow = s.pow; p.armor = s.armor; p.X = s.x ?? {}; p.sk = s.sk ?? [1, 1, 1]; p.crit = s.crit; p.critD = s.critD; p.cdr = s.cdr; p.regen = s.regen; p.setK = s.set; }
   tuneAll() { for (const w in this.men) this.tune(this.men[w]); }
   // choose who travels.  Resolves when everybody's model is there
-  async set(ids, lead) { ids = [...new Set(ids)].filter(w => CAST[w]).slice(0, MAX); if (!ids.length) ids = ['soe']; await Promise.all(ids.map(w => this.load(w))); this.ids = ids; const p = this.men[lead ?? ids[0]] ?? this.men[ids[0]]; if (this.g.me !== p) this.put(p); for (const w in this.men) if (this.men[w] !== p && !this.actors.includes(this.men[w])) this.away(this.men[w]); this.draw(); return p; }
+  async set(ids, lead) { ids = [...new Set(ids)].filter(w => CAST[w]).slice(0, MAX); if (!ids.length) ids = ['chae']; await Promise.all(ids.map(w => this.load(w))); this.ids = ids; const p = this.men[lead ?? ids[0]] ?? this.men[ids[0]]; if (this.g.me !== p) this.put(p); for (const w in this.men) if (this.men[w] !== p && !this.actors.includes(this.men[w])) this.away(this.men[w]); this.draw(); return p; }
   away(p) { p.root.visible = false; p.vis = 0; p.swapped = false; p.out_ = false; p.clip = null; p.name = null; }
   // take over the place of the one on the field, without any staging
   put(q) { const g = this.g, p = g.me; if (p === q) return q; if (p) { q.pos.copy(p.pos); q.yaw = p.yaw; q.vel.set(0, 0, 0); q.floor = p.floor; q.vy = p.vy; q.air = p.air; q.airN = 0; q.airD = p.airD; q.sp = p.sp; q.want = p.want; q.wantM = p.wantM; q.gazeAt = null; this.away(p); } q.vis = 1; q.root.visible = true; q.swapped = false; q.out_ = false; q.buf = null; q.clip = null; q.name = null; q.setFrom(.01); g.me = q; this.draw(); return q; }
   // scenes belong to the heroine
-  lead(v) { const g = this.g; if (v) { this.was = g.me.who; const p = this.men.soe; for (const q of this.list) if (q.out_) this.away(q); if (p && g.me !== p) { if (p.dead) { p.dead = false; p.hp = Math.max(1, Math.round(p.maxHp * .3)); } this.put(p); p.stop(); } } else { const p = this.men[this.was]; if (p && p !== g.me && this.has(this.was) && !p.dead) this.put(p); this.was = null; } }
+  lead(v) { const g = this.g; if (v) { this.was = g.me.who; const p = this.men.chae; for (const q of this.list) if (q.out_) this.away(q); if (p && g.me !== p) { if (p.dead) { p.dead = false; p.hp = Math.max(1, Math.round(p.maxHp * .3)); } this.put(p); p.stop(); } } else { const p = this.men[this.was]; if (p && p !== g.me && this.has(this.was) && !p.dead) this.put(p); this.was = null; } }
   // ---- the change itself
   ready(i) { const q = this.men[this.ids[i]]; return q && q !== this.g.me && !q.dead && (this.cd <= 0 || this.chainT > 0); }
   pick(i, o = {}) {
@@ -30,7 +30,7 @@ export class Party {
     const T = g.target(p.pos), near = T && T.distanceTo(p.pos) < 11, act = p.clip && !p.dead && !p.clip.dash && !p.clip.loop && !['hit', 'hitB', 'hitL', 'hitR', 'land', 'jump', 'fall', 'glide', 'guard', 'guardHit', 'deflect', 'gbreak', 'down', 'roll'].includes(p.name), left = p.at(p.air ? 0 : -.75, 0, -.5);
     q.pos.copy(act && near ? left : p.pos); q.yaw = p.yaw; q.floor = p.floor; q.vy = p.air ? Math.max(p.vy, 1) : 0; q.air = p.air; q.airN = 0; q.airD = 1; q.sp = p.sp; q.want = p.want; q.wantM = p.wantM; q.buf = null; q.inv = Math.max(q.inv, .35); q.vis = 1; q.root.visible = true; q.out_ = q.swapped = false; q.clip = null; q.name = null; q.combo = p.combo; q.comboT = p.comboT; q.cur.set(q.def.ready ?? q.cur); q.out.set(q.cur);
     // whoever leaves finishes the blow first
-    p.want = null; p.wantM = 0; p.buf = null; if (p.deep > 0) p.endDeep(); if (act) { p.out_ = true; p.swapped = true; p.outT = 2.4; } else { this.poof(p); this.away(p); if (p.dead) p.root.visible = false; }
+    p.want = null; p.wantM = 0; p.buf = null; if (act) { p.out_ = true; p.swapped = true; p.outT = 2.4; } else { this.poof(p); this.away(p); if (p.dead) p.root.visible = false; }
     g.me = q; this.cd = CD; this.draw(); g.audio.play('swap'); g.net?.act({ a: 'who', w: q.who, y: +q.yaw.toFixed(3), p: q.pos.toArray().map(v => +v.toFixed(2)) }); g.vfx.sigil(q.at(0, 0, 0), 1.7, .5, q.col, q.def.gl); g.vfx.flare(q.at(0, 1.1, 0), 3.4, .25, q.col); g.vfx.sparks(q.at(0, 1, 0), 16, 6, q.def.spark ?? {});
     if (near && !q.air && q.M.swapIn) { const n = free ? ++this.combo : 0; q.chainK = n ? 1.6 + .5 * n : 1; q.begin('swapIn'); if (n) { g.hud.toast(n > 1 ? `연계 ${n}` : '연계'); g.slow(.16, .35); g.camc.punch(6); g.vfx.ring(q.at(0, 1, .8), 3.4, .4, GOLD, 'cam'); this.chainT = Math.max(this.chainT, 1.5); if (n >= this.alive.length + 1) this.chainT = 0; } } else if (q.air) q.play('fall', { silent: 1 }); return true;
   }
@@ -39,7 +39,7 @@ export class Party {
   open(t = 4) { if (this.alive.length < 2) return; this.chainT = t; this.combo = 0; this.g.hud.toast(this.g.input.touch ? '동료를 눌러 연계' : '1 · 2 · 3으로 연계'); }
   cycle() { const n = this.ids.length; if (n < 2) return; const i = this.ids.indexOf(this.g.me.who); for (let k = 1; k < n; k++) if (this.ready((i + k) % n)) return this.pick((i + k) % n); }
   // ---- shared fortune
-  gain(p, e) { for (const q of this.list) if (q !== p && !q.dead) { q.energy = Math.min(100, q.energy + e * .45); } }
+  gain(p, e) { for (const q of this.list) if (q !== p && !q.dead) { q.energy = Math.min(100, q.energy + e * .45 * (1 + (q.X?.en ?? 0))); } }
   heal(f, only) { for (const q of only ? [only] : this.alive) if (!q.dead) { const d = Math.round(q.maxHp * f); if (q.hp < q.maxHp) { q.hp = Math.min(q.maxHp, q.hp + d); if (q === this.g.me && f >= .03) this.g.hud.num(q.at(0, 1.7, 0), '+' + d.toLocaleString('ko'), 'g'); } } this.g.net?.send?.({ k: 'aid', h: f }); }
   shield(n) { this.sh = 8; for (const q of this.alive) q.shield = Math.max(q.shield ?? 0, n); this.g.vfx.dome(this.g.me.at(0, .1, 0), 1.6, .8, this.g.me.col); this.g.net?.send?.({ k: 'aid', s: n }); }
   revive(f) { for (const q of this.list) if (q.dead) { q.dead = false; q.hp = Math.round(q.maxHp * f); q.clip = null; q.name = null; } this.draw(); }

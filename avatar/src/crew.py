@@ -1,4 +1,4 @@
-"""Builds a companion.  usage: python crew.py <base.vrm> <work dir> <out.vrm> <yurian|ria|kaela|theon|serein>"""
+"""Builds a companion.  usage: python crew.py <base.vrm> <work dir> <out.vrm> <chae|yurian|ria|kaela|theon|serein>"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from p_crew import *
@@ -246,7 +246,55 @@ def serein(k):
         V, F, U = ball(.0075); k.prop(f'orb{sg}', V, F, U, p, HEAD, 'Glow')
 
 
+def chae(k):
+    """The heroine, a travelling locksmith: rose hair tied into two key-ring loops, ivory half coat, teal culottes, a padlock at the back and keys at the hip."""
+    def motif(k, A):
+        for cell, n, col in (('main', 3, '#d98a5c'), ('second', 3, '#e7b98a'), ('skirt', 4, '#e7b98a')):
+            q = View(A, *CELLS[cell])
+            for i in range(n):
+                cx = (i + .5) / n; cy = .80; q.ell(cx, cy - .045, .026, .026, col, .9, 1); q.poly([(cx - .012, cy - .035), (cx + .012, cy - .035), (cx + .024, cy + .05), (cx - .024, cy + .05)], col, .9, 1)
+                q.line([(cx - .10, cy + .09), (cx - .03, cy + .09), (cx - .03, cy + .065), (cx + .03, cy + .065), (cx + .03, cy + .09), (cx + .10, cy + .09)], 4, col, .85)
+    k.cloth(dict(main=['#f8f0e4', '#ecdccb', '#cfb5a2'], second=['#1f6a68', '#165152', '#0e3a3d'], skirt=['#1d6362', '#144a4c', '#0c3236'], dark=['#2c2230', '#1d1722'], light=['#fbf5ec', '#e2d2c4'], accent=['#e8607f', '#b43a5c'], trim=['#e0a070', '#a8653c'], sleeve=['#f5ebdd', '#e3c9b6'], stock=['#33283a', '#221a28'], boot=['#8f4a34', '#6b3526', '#48231a'], strap=['#a8663f', '#6d3f28'], plain=['#d8a9a0', '#a87c78']), dict(main=('#d98a5c', 8), second=('#e7b98a', 6), skirt=('#e7b98a', 7), sleeve=('#d98a5c', 6)), motif)
+    k.gold(['#ffe0c2', '#e2a274', '#b06a42', '#6b3a24']); k.glow('#ff5f92')
+    common(k, shaft=.33, shaft_off=lambda v: np.interp(v, [0, .12, .8, 1], [.020, .011, .008, .009])); hands(k, cell='dark'); upper(k, 'dark', x1=.20, neck=1.272)
+    k.band('vest', *CLOSED, 1.165, .90, lambda v: .006 + .002 * v, 'second'); k.band('waist', *CLOSED, .985, .925, .0125, 'strap', nv=5); k.band('waistt', *CLOSED, .992, .980, .0145, 'trim', nv=4)
+    k.leg('culotte', .770, .575, lambda v: np.interp(v, [0, .3, 1], [.008, .022, .042]), 'skirt', nv=18); k.band('culw', *CLOSED, .930, .755, lambda v: .010 + .016 * v ** 1.4, 'skirt', nv=10); k.layer('culseat', lambda q: (q[..., 1].min(1) > .69) & (q[..., 1].max(1) < .86) & (abs(q[..., 0]).max(1) < .2), .012, 'second')
+    k.leg('garter', .545, .520, .0075, 'accent', nv=4)
+    # cropped coat with one long tail on the left
+    k.band('coat', 16, 344, lambda d: 1.182 - .02 * abs(np.cos(np.radians(d))), lambda d: 1.000 + .035 * np.cos(np.radians(d)), lambda v: .0125 + .013 * v ** 2, 'main', th=.0045); k.layer('coatsh', lambda q: (q[..., 1].min(1) > 1.150) & ((abs(q[..., 0]).min(1) > .040) | (q[..., 2].max(1) < -.01)) & (abs(q[..., 0]).max(1) < .24) & (q[..., 1].max(1) < 1.262), .0088, 'main')
+    k.skirt('tail', 62, 236, .985, lambda d: .34 + .30 * smooth(70, 190, d), .40, 'main', chains=7, joints=5, off=.018, nu=65, nv=22); k.skirt('sash', -62, -22, .975, .52, .34, 'accent', chains=3, joints=4, nu=13, off=.018)
+    k.sleeve('slv', .150, .330, lambda v: .008 + .020 * np.sin(np.pi * np.clip(v, 0, 1) * .8), 'sleeve', nv=14, th=.004); k.sleeve('slvt', .312, .338, .020, 'trim', nv=4, th=.004); k.sleeve('fore2', .33, .49, .003, 'dark'); k.sleeve('brace', .400, .470, .008, 'boot', nv=6, th=.004)
+    k.cape('capelet', -172, -8, 1.256, 1.070, .195, 'second', chains=5, nu=37, long=lambda d: .06 * smooth(-60, -150, d)); k.collar('collar', 1.230, 1.300, .064, .086, 'second', 26, 334, th=.004); k.collar('collart', 1.292, 1.303, .083, .088, 'trim', 26, 334, th=.005)
+    # keyhole brooch, ribbon
+    p = np.array([0, 1.222, .080]); V, F, U = torus(.0165, .0035, 22, 6); k.prop('broo', V, F, U, p, CHEST); V, F, U = ball(.0062); k.prop('brok', V, F, U, p + [0, .003, .002], CHEST, 'Glow'); V, F, U = extrude([(-.0022, 0), (.0022, 0), (.0048, -.012), (-.0048, -.012)], .003); k.prop('brok2', V, F, U, p + [0, .001, .003], CHEST, 'Glow', crisp=30)
+    for i, sg in enumerate((1, -1)): q = np.array([[sg * .016 * t * 2.4, 1.206 - .085 * t, .080 + .022 * t] for t in np.linspace(0, 1, 7)]); V, F, U = lock(q, lambda t: .008 + .010 * t, .003, (0, 0, 1)); k.prop(f'rib{sg}', V, F, k.uvc('accent', len(V)), (0, 0, 0), CHEST, 'Cloth_Main')
+    # a key: bow, shaft and two teeth, standing on its tip
+    def key(nm, pos, bone, R, s=1., gl=False):
+        V, F, U = torus(.0150, .0036, 20, 6); k.prop(nm + 'a', V * s, F, U, pos + R @ np.array([0, .034 * s, 0]), bone, R=R); V, F, U = extrude([(-.0028, -.042), (.0028, -.042), (.0028, .020), (-.0028, .020)], .005); k.prop(nm + 'b', V * s, F, U, pos, bone, R=R, crisp=30)
+        for j, (y, l) in enumerate(((-.040, .015), (-.026, .010))): V, F, U = extrude([(0, 0), (l, 0), (l, .008), (0, .008)], .004); k.prop(f'{nm}t{j}', V * s, F, U, pos + R @ np.array([0, y * s, 0]), bone, 'Glow' if gl and j == 0 else 'Gold', R=R, crisp=30)
+    # ring of keys on the right hip
+    o = k.c.T(-70, .930, .034); Rh = basis(o - k.c.T(-70, .930, 0)); V, F, U = torus(.030, .0030, 26, 6); k.prop('hring', V, F, U, o - [0, .026, 0], HIPS, R=Rh)
+    for i, a in enumerate((-.5, -.12, .26, .6)): Z = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]); key(f'hk{i}', o + Rh @ (Z @ np.array([0, -.088, .004 * (i - 1.5)])) - [0, .008, 0], HIPS, Rh @ Z, .9 + .12 * (i % 2), i == 2)
+    # padlock on the back of the belt
+    o = k.c.T(180, .945, .032); Rb = basis((0, 0, -1)); V, F, U = extrude([(-.034, -.026), (.034, -.026), (.038, .008), (.026, .024), (-.026, .024), (-.038, .008)], .022, bevel=.004); k.prop('lockb', V, F, U, o, HIPS, R=Rb, crisp=30); a = np.linspace(0, np.pi, 16); V, F, U = tube(np.c_[np.cos(a) * .021, .020 + np.sin(a) * .030, 0 * a], .0052, (0, 0, 1), 8); k.prop('locks', V, F, U, o, HIPS, R=Rb); V, F, U = ball(.007); k.prop('lockk', V, F, U, o + [0, .002, -.014], HIPS, 'Glow')
+    # hair: fringe swept from a low left parting, chin locks, nape bob
+    k.scalp(side=1.420, nape=1.332); B = lambda n, p, w, i, **o: k.lk(n, p, w, .0078, i, 'bang', front=True, **o)
+    B('b1', [(22, 1.560, .004), (2, 1.545, .017), (-18, 1.500, .022), (-34, 1.446, .015)], .024, 0); B('b2', [(20, 1.561, .004), (10, 1.545, .017), (-3, 1.500, .021), (-14, 1.440, .015)], .023, 1); B('b3', [(24, 1.560, .004), (22, 1.542, .016), (12, 1.495, .020), (4, 1.443, .015)], .021, 2); B('b4', [(26, 1.560, .004), (34, 1.538, .014), (34, 1.490, .018), (26, 1.438, .014)], .020, 3); B('b5', [(24, 1.560, .003), (-10, 1.538, .015), (-38, 1.490, .019), (-52, 1.412, .013)], .023, 1); B('b6', [(30, 1.560, .003), (46, 1.530, .013), (50, 1.480, .016), (48, 1.408, .012)], .021, 2)
+    k.lk('ahoge', [(18, 1.562, .003), (6, 1.590, .030), (-16, 1.592, .040), (-30, 1.572, .034)], .010, .006, 1, prof=((0, .3, .7, 1), (.5, 1, .8, 0)), safe=False)
+    for sg in (1, -1):
+        k.lk(f'side{sg}', [(sg * 34, 1.555, .003), (sg * 62, 1.505, .016), (sg * 68, 1.42, .018), (sg * 60, 1.330, .012), [sg * .072, 1.262, .066]], .023, .010, 1, chain=2, q0=.55, stiff=2.1); k.lk(f'ear{sg}', [(sg * 58, 1.550, .003), (sg * 86, 1.500, .016), (sg * 92, 1.42, .018), (sg * 88, 1.330, .010)], .028, .011, 2)
+        # the loop: out behind the ear, round and back in, held by a copper ring
+        z = np.linspace(-.35, 2 * np.pi - .55, 26); c0 = np.array([sg * .150, 1.350, -.045]); P_ = np.c_[c0[0] - sg * np.cos(z) * .050, c0[1] + np.sin(z) * .082 - .004, c0[2] - np.cos(z) * .010 + .012 * np.sin(z)]; P_[:4] = P_[:4] * .8 + np.array([sg * .092, 1.405, -.040]) * .2
+        k.lk(f'loop{sg}', [[*q] for q in P_[::3]] + [[*P_[-1]]], .019, .013, 0, n=34, up=(0, 0, 1), safe=False, prof=((0, .1, .5, .9, 1), (.75, 1, 1, .95, .7))); q = np.array([sg * .101, 1.392, -.043]); V, F, U = torus(.0185, .0060, 20, 8); k.prop(f'ring{sg}', V, F, U, q, HEAD, R=basis((sg, .25, -.2)))
+        k.lk(f'rib{sg}', [[*q], [sg * .118, 1.330, -.050], [sg * .124, 1.215, -.040], [sg * .112, 1.080, -.026]], .017, .009, 3, chain=3, q0=.2, up=(sg, 0, 0), safe=False); V, F, U = gem(.0085, .017, .0085); k.prop(f'drop{sg}', V, F, U, q + [sg * .010, -.030, .012], HEAD, 'Glow', crisp=20)
+    for j, a in enumerate((-180, -154, -128, -108, 108, 128, 154)): k.lk(f'bk{j}', [(a, 1.552, .003), (a, 1.50, .016), (a, 1.41, .022), (a * .98, 1.318 - .008 * (j % 2), .017)], .036, .012, j)
+    for j, a in enumerate((-142, -110, 110, 142, 180)): k.lk(f'bn{j}', [(a, 1.50, .010), (a, 1.42, .015), (a, 1.35, .012), (a, 1.288, .005)], .029, .010, j + 1)
+    # one great key through the hair
+    p = k.shell((-128, 1.512, .034)); d = nrm(np.array([-.75, .55, .30])); f = nrm(np.array([-.35, .15, -1.])); key('pin', p, HEAD, basis(f, d), 1.75, True)
+
+
 SPEC = dict(
+    chae=dict(f=chae, title='Chaewoon', seed=21, hair=('#8a3350', '#e58aa0', '#ffe3e0'), tip='#ffc9a8', ink='#3a1626', iris=['#0c3b3c', '#13706c', '#25a795', '#7fe3c4', '#e6fff0'], pupil='key', lid=.04, browk=.25, eye=.0008, shade=(.70, .60, .66)),
     yurian=dict(f=yurian, title='Yurian', seed=11, hair=('#5a6d92', '#a9bcd8', '#eef6ff'), tip='#7fd0dc', ink='#1c2338', iris=['#0f3a4a', '#17697c', '#2fb3bd', '#7fe6df', '#d9fff4'], pupil='clock', lid=.10, eye=.0010),
     ria=dict(f=ria, title='Ria', seed=5, hair=('#b98a4c', '#f0d594', '#fff8dc'), tip='#8fdcb0', ink='#4a2c1c', iris=['#1e4a2a', '#2f7d3c', '#63b84a', '#b6e06a', '#f4ffb8'], pupil='round', lid=.0, browk=.0, eye=-.0045, shade=(.66, .66, .62)),
     kaela=dict(f=kaela, title='Kaela', seed=8, hair=('#0e1b2c', '#1f3f5c', '#5fb0cc'), tip='#2a9ab4', ink='#0c1420', iris=['#0b2350', '#1546a0', '#2b86e0', '#6fd0ff', '#dff8ff'], pupil='slit', lid=.14, browk=.55, eye=.0030, shade=(.55, .60, .74)),

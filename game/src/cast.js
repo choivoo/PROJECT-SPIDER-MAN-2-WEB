@@ -1,13 +1,13 @@
 // The six who can be played.  Everything that differs between them lives here or in the file of their moves.
-import { M } from './moves.js';
+import { CHAE, HPOSE, teeth } from './moves_chae.js';
 import { YURIAN, RIA, KAELA, THEON, SEREIN, YPOSE, RPOSE, KPOSE, TPOSE, SPOSE, cam, leaves, water, zap, ray, hands } from './moves_crew.js';
-import { Clock, Twin, Great, Fists, Staff } from './arms.js';
-import { RED, CYAN, SEA, LEAF, AMBER, SUN } from './vfx.js';
+import { KeyLance, Clock, Twin, Great, Fists, Staff } from './arms.js';
+import { ROSE, CYAN, SEA, LEAF, AMBER, SUN } from './vfx.js';
 
 const sp = c => ({ c: c.c.map(v => v * 3), h: c.h.map(v => v * 3) });
 export const CAST = {
-  soe: { id: 'soe', name: '쇄명', title: '심홍의 자물쇠', role: '돌파', element: '봉인', arm: '우산', hp: 10000, atk: 1, col: RED, tint: '#ff3448', M, deep: 1, cdE: 7, mark: 'seal', glb: 'crimson-lock.glb', weapon: null, gl: 0,
-    skills: { b: ['검은 우산', '접은 우산으로 네 번 벤다. 강공은 세 번 찌르고 뛰어올라 내리꽂는다'], e: ['가시 개화', '우산을 펼쳐 가시를 터뜨린다. 여는 순간 맞으면 받아치기'], r: ['심홍의 자물쇠', '봉인을 그려 주위를 베고 깊은 염원에 든다'], p: ['붉은 봉인', '큰 공격이 봉인을 새긴다. 다섯 번 겹치면 적이 잠긴다'] } },
+  chae: { id: 'chae', name: '채운', title: '떠도는 자물쇠장이', role: '돌파', element: '봉인', arm: '열쇠창', hp: 10000, atk: 1, col: ROSE, tint: '#ff6f96', M: CHAE, ...HPOSE, cdE: 7, mark: 'seal', glb: 'chae.glb', gl: 0, weapon: p => new KeyLance(p.remote ? 0x8a6bff : 0xff4f86).init(), spark: sp(ROSE), boomFx: (p, U, k) => teeth(p, U(0), Math.round(10 * k), 1.2 * k), ult: cam({ a: [-1.3, .3, 2.2], b: [-.7, .5, 2.8], c: [3.4, 5.4, 3.8], d: [-3.8, 6.4, 2.6], e: [-2.7, .5, -3.4], f: [-3.9, 1.9, -6.6], g: [0, 1.4, 2.6], h: [0, 1.8, 2.8] }), ultHide: 2.92, ultGrey: 9, ultHold: 3.2,
+    run: (set, sw, k) => { set('rh', -.30, -.26, .02 + sw * .10); set('w', .10, .22, -.97); set('lh', .24, -.24 + .05 * Math.abs(sw), -sw * .28); }, skills: { b: ['열쇠창술', '긴 창으로 찌르고 돌려 벤다. 네 번째에 땅에 꽂아 돌린다. 강공은 자물쇠 고리를 하나씩 맞춘 뒤 빗장을 쏜다'], e: ['펼친 자물쇠', '창을 둥근 방패로 펼친다. 여는 순간 맞으면 받아치기. 울림이 가득 차면 창을 던져 적을 한데 묶고 잠근다'], r: ['백 개의 문', '하늘에 떠 있던 문을 모두 불러 한꺼번에 잠근다'], p: ['봉인', '큰 공격이 봉인을 새긴다. 다섯 번 겹치면 적이 잠긴다'] } },
   yurian: { id: 'yurian', name: '유리안', title: '열두 번째 종', role: '제어', element: '시간', arm: '부유 시계', hp: 9200, atk: .96, col: CYAN, tint: '#6ff2ff', M: YURIAN, ...YPOSE, cdE: 9, mark: 'slow', glb: 'yurian.glb', gl: 1, weapon: () => new Clock().init(), spark: sp(CYAN), boomFx: (p, U, k) => hands(p, U(0), Math.round(8 * k), CYAN, 1.2 * k), ult: cam({}), ultHide: 2.92, ultGrey: 2.4, ultGreyEnd: 4.2, ultHold: 3.2,
     run: (set, sw, k) => { set('rh', -.22, -.24, .12 + sw * .06); set('w', 0, .8, .6); set('lh', .25, -.28 + .05 * Math.abs(sw), -sw * .26); }, skills: { b: ['초침', '떠 있는 시계로 몇 걸음 떨어진 적을 벤다'], e: ['멈춘 다섯 시', '바닥에 시계를 펼쳐 안의 적을 느리게 한다. 기운이 가득 차면 시간을 되감아 모두를 치유한다'], r: ['열두 번째 종', '온 세상의 시간을 멈추고 시곗바늘을 떨어뜨린다'], p: ['감속', '큰 공격이 적의 시간을 늦춘다'] } },
   ria: { id: 'ria', name: '리아', title: '숲의 되울림', role: '연격', element: '잔향', arm: '쌍검', hp: 9000, atk: .98, col: LEAF, tint: '#7dffa8', M: RIA, ...RPOSE, cdE: 6, mark: 'echo', glb: 'ria.glb', gl: 2, dual: 1, weapon: () => new Twin().init(), spark: sp(LEAF), boomFx: (p, U, k) => leaves(p, U(.4), 26 * k, 10 * k), ult: cam({ a: [-1.2, .3, 2.2], b: [-.7, .4, 2.8], e: [-2.4, .7, -3.8], f: [-3.6, 2, -6.6] }), ultHide: 2.6, ultGrey: 9, ultHold: 3.2,

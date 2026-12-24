@@ -76,5 +76,7 @@ export class Town extends Region {
   }
   setGate(n, open) { if (!this.gate) return; this.gate.material.uniforms.n.value = n; this.open = open; this.gateSolid.off = open; }
   want(c, p) { return (c.name === 'under') === p.z > 200 && super.want(c, p); }
+  inside_(p) { return p.z > 200; }
+  roof(p) { return p.z > 200 ? 5.6 : null; }
   live(dt, p) { const und = p.z > 200; this.bell.visible = !und; this.gate.visible = !und && this.gateK > .01 && p.z > -130; this.gateK += ((this.open ? 0 : 1) - this.gateK) * (1 - Math.exp(-dt * 1.6)); this.gate.material.uniforms.k.value = this.gateK; this.swing *= Math.exp(-dt * .12); this.bell.rotation.x = Math.sin(G.time.value * 1.5) * this.swing; }
 }

@@ -1,7 +1,7 @@
-// Weapons of the companions.  Same interface as the umbrella: g, set(open, spin), heat, and pose(player, dt) when it does not simply sit in the right hand.
+// Weapons of the six.  They share one interface: g, set(open, spin), heat, and pose(player, dt) when it does not simply sit in the right hand.
 import * as THREE from 'three';
-import { clamp, damp, grayable, smooth } from './util.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), _a = V(), _b = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+import { clamp, damp, grayable, smooth, wrap } from './util.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), _a = V(), _b = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
 const metal = (c, r = .32, m = .9) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r }), lit = (c, k = 1) => new THREE.MeshStandardMaterial({ color: 0x101010, emissive: c, emissiveIntensity: k, roughness: .4 });
 class Arm {
   constructor(tint) { this.g = new THREE.Group(); this.heat = { value: 0 }; this.glow = [lit(tint, 1.2)]; this.tint = tint; }
@@ -10,6 +10,25 @@ class Arm {
 }
 const blade = (pts, d, bev = .006) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelSize: bev, bevelThickness: d * .6, bevelSegments: 1 }); g.translate(0, 0, -d / 2); return g; };
 
+// Chaewoon: a lance with a key's teeth.  Its wards lie along the haft and swing out into a round lock
+const _e = new THREE.Euler(), _s = V(1, 1, 1);
+export class KeyLance extends Arm {
+  constructor(tint = 0xff4f86) {
+    super(tint); const co = metal(0xd98a5a, .28), te = metal(0x1f5f60, .38, .6), iv = metal(0xf1e4d4, .42, .35), G = this.glow[0]; this.n = 9;
+    this.add(new THREE.CylinderGeometry(.012, .014, 1.62, 8), te, [0, .11, 0]); for (const y of [-.66, -.30, .20, .62]) this.add(new THREE.TorusGeometry(.017, .006, 6, 12), co, [0, y, 0], [Math.PI / 2, 0, 0]); this.add(new THREE.CylinderGeometry(.0175, .0175, .24, 8), iv, [0, -.02, 0]);
+    // bow of the key at the back end, blade and two teeth at the front
+    this.add(new THREE.TorusGeometry(.070, .011, 8, 26), co, [0, -.785, 0]); this.add(new THREE.TorusGeometry(.043, .005, 6, 22), G, [0, -.785, 0]); this.add(new THREE.OctahedronGeometry(.018), G, [0, -.785, 0]);
+    this.add(blade([[-.020, .90], [.020, .90], [.030, 1.02], [0, 1.26], [-.030, 1.02]], .014, .005), iv); this.add(blade([[.012, .94], [.112, .94], [.112, .985], [.074, .985], [.074, 1.005], [.012, 1.005]], .018, .004), co); this.add(blade([[.012, .80], [.090, .80], [.090, .84], [.056, .84], [.056, .865], [.012, .865]], .018, .004), co); this.add(blade([[.022, .955], [.100, .955], [.100, .968], [.022, .968]], .022, .001), G);
+    // the lock: wards folded along the haft that spread like a fan into a wheel standing on its edge, with rings and a keyhole of light
+    const wd = blade([[-.030, .10], [.030, .10], [.060, .22], [.150, .40], [.120, .47], [.030, .50], [-.030, .50], [-.120, .47], [-.150, .40], [-.060, .22]], .010, .004).rotateX(Math.PI / 2), wl = blade([[-.006, .16], [.006, .16], [.016, .34], [.052, .41], [-.052, .41], [-.016, .34]], .018, .001).rotateX(Math.PI / 2); this.wards = new THREE.InstancedMesh(wd, te, this.n); this.lines = new THREE.InstancedMesh(wl, G, this.n);
+    const F = this.fc = new THREE.Group(), L = this.lk = new THREE.Group(); F.position.y = .36; L.rotation.x = Math.PI / 2; L.position.z = .045; F.add(L); this.g.add(F); for (const m of [this.wards, this.lines]) { m.frustumCulled = false; m.castShadow = m === this.wards; L.add(m); }
+    const R = this.rings = new THREE.Group(); L.add(R); this.add(new THREE.TorusGeometry(.52, .015, 6, 54), co, [0, 0, 0], [Math.PI / 2, 0, 0], R); this.r3 = new THREE.Group(); R.add(this.r3); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832; this.add(new THREE.BoxGeometry(.05, .03, .07), co, [Math.sin(a) * .555, 0, Math.cos(a) * .555], [0, a, 0], this.r3); }
+    this.add(new THREE.CylinderGeometry(.135, .135, .035, 24), iv, [0, .01, 0], [0, 0, 0], R); this.add(new THREE.TorusGeometry(.135, .010, 6, 30), co, [0, .028, 0], [Math.PI / 2, 0, 0], R); this.add(new THREE.CylinderGeometry(.038, .038, .012, 16), G, [0, .032, -.030], [0, 0, 0], R); this.add(blade([[-.016, 0], [.016, 0], [.034, .088], [-.034, .088]], .012, .001), G, [0, .032, -.022], [Math.PI / 2, 0, 0], R); this.ang = 0; this.set(0, 0);
+  }
+  set(open, spin) { super.set(open); const o = clamp(open, 0, 1.2), k = smooth(0, 1, o); this.rings.visible = o > .05; this.rings.scale.setScalar(Math.max(.02, o)); this.r3.rotation.y = spin; for (let i = 0; i < this.n; i++) { const f = (i - (this.n - 1) / 2) / this.n, a = f * 6.2832 * k + spin * k * .5; _q.setFromEuler(_e.set(0, a, 0)); _m.compose(_a.set(0, (i % 2) * .008 - .012 * (1 - k), .22 * (1 - k)), _q, _s.set(.22 + .86 * k, 1, .85 + .15 * o)); this.wards.setMatrixAt(i, _m); this.lines.setMatrixAt(i, _m); } this.wards.instanceMatrix.needsUpdate = this.lines.instanceMatrix.needsUpdate = true; }
+  // the lance stays in its target while it is thrown
+  pose(p, dt) { const c = p.clip, th = p.name === 'e2' && c.fly(p.t) && p.keyAt; _a.set(0, .05, 1).applyQuaternion(_q.copy(this.g.quaternion).invert()); let x = _a.x, z = _a.z; if (Math.hypot(x, z) < .4) { _a.set(1, 0, 0).applyQuaternion(_q); x = _a.x; z = _a.z; } this.ang += wrap(Math.atan2(x, z) - this.ang) * (1 - Math.exp(-dt * 16)); this.fc.rotation.y = this.ang; if (!th) return; const q = p.root.worldToLocal(_a.copy(p.keyAt)); this.g.position.set(q.x, q.y + 1.05 - .35 * smooth(.8, .96, p.t), q.z); this.g.quaternion.setFromEuler(_e.set(Math.PI, p.t * 7, 0)); this.set(1.15, p.t * 9); }
+}
 // Yurian: a clock the size of a shield that floats by itself
 export class Clock extends Arm {
   constructor() {
@@ -54,4 +73,4 @@ export class Staff extends Arm {
   }
   set(open, spin) { super.set(open); const t = performance.now() / 1000, r = .19 + clamp(open) * .16; this.c.rotation.y = t * 1.4 + spin; this.sh.forEach((o, i) => { const a = i / 6 * 6.2832 + t * .9 + spin * .5; o.position.set(Math.cos(a) * r, Math.sin(t * 2 + i) * .02, Math.sin(a) * r); }); }
 }
-for (const C of [Clock, Twin, Great, Fists, Staff]) { const s = C.prototype; s.init = function () { const seen = new Set(); for (const r of [this.g, this.off]) r?.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !seen.has(o.material)) { seen.add(o.material); grayable(o.material, .6); } }); return this; }; }
+for (const C of [KeyLance, Clock, Twin, Great, Fists, Staff]) { const s = C.prototype; s.init = function () { const seen = new Set(); for (const r of [this.g, this.off]) r?.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !seen.has(o.material)) { seen.add(o.material); grayable(o.material, .6); } }); return this; }; }
