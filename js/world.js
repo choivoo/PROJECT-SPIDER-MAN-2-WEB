@@ -10,13 +10,13 @@ export async function prepareWorker(seed) {
 const K = (x, z) => (x + 32768) * 65536 + (z + 32768);
 export class World {
   constructor(R, seed, edits) {
-    this.R = R; this.seed = seed; this.ch = new Map(); this.edits = edits || new Map(); this.genQ = new Set(); this.waterQ = new Map(); this.wt = 0; this.dirty = new Map(); this.jobs = new Map(); this.falls = new Map(); this.treeCb = new Map(); this.treeId = 1; this.view = R.q.view; this.far = [null, null]; this.lanterns = new Map(); this.edgesPending = new Set();
+    this.R = R; this.seed = seed; this.ch = new Map(); this.edits = edits || new Map(); this.genQ = new Set(); this.waterQ = new Map(); this.wt = 0; this.dirty = new Map(); this.jobs = new Map(); this.falls = new Map(); this.treeCb = new Map(); this.treeId = 1; this.view = R.q.view; this.far = [null, null]; this.lanterns = new Map(); this.edgesPending = new Set(); this.dryQ = new Map();
     this.spawnP = new Promise(r => this.spawnR = r); this.start(); }
   start() {
     const seed = this.seed, n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)); this.ws = []; for (let i = 0; i < n; i++) { const w = new Worker(workerURL, { type: 'module' }); w.busy = 0; w.onmessage = e => this.msg(w, e.data); w.onerror = e => console.error('worker', e.message, e.filename, e.lineno); w.postMessage({ type: 'seed', seed, spawn: i == 0 }); this.ws.push(w); }
   }
   reset() { // 편집을 모두 버리고 처음 상태로
-    for (const w of this.ws) w.terminate(); for (const k of [...this.ch.keys()]) this.R.delChunk(k); for (const m of [this.ch, this.edits, this.genQ, this.waterQ, this.falls, this.lanterns, this.edgesPending]) m.clear(); this.order = this.lc = null; this.farBusy = false; this.start();
+    for (const w of this.ws) w.terminate(); for (const k of [...this.ch.keys()]) this.R.delChunk(k); for (const m of [this.ch, this.edits, this.genQ, this.waterQ, this.falls, this.lanterns, this.edgesPending, this.dryQ]) m.clear(); this.order = this.lc = null; this.farBusy = false; this.start();
   }
   post(m, tr) { const w = this.ws.reduce((a, b) => a.busy <= b.busy ? a : b); w.busy++; w.postMessage(m, tr || []); }
   msg(w, m) {
@@ -48,19 +48,24 @@ export class World {
   // ------------------------------------------------------------ 흐르는 물(세포 자동자)
   wake(x, y, z) { this.waterQ.set(x + ',' + y + ',' + z, [x, y, z]); }
   wakeAll(x, y, z) { this.wake(x, y, z); for (const [a, b, c] of N6) this.wake(x + a, y + b, z + c); }
+  // 흐르는 물 한 칸이 남아 있을 수 있는지. 나보다 센 공급원이 없으면 바로 마른다(약한 물끼리 서로 붙들지 않게)
+  keep(x, y, z, b) {
+    let want = 0; const lv = b => b == WATER0 || b == WATERF ? 0 : b - WATER0;
+    if (isWater(this.get(x, y + 1, z))) want = WATERF; else { let m = 9, src = 0; for (const [a, d] of N4) { const q = this.get(x + a, y, z + d); if (!isWater(q)) continue; if (q == WATER0) src++; if (q == WATERF && !OPAQUE[this.get(x + a, y - 1, z + d)]) continue; m = Math.min(m, lv(q)); } const u = this.get(x, y - 1, z); if (src > 1 && (OPAQUE[u] || u == WATER0)) want = WATER0; else if (m < 7 && m < lv(b)) want = WATER0 + m + 1; }
+    if (want != b) { this.set(x, y, z, want, false); this.wakeAll(x, y, z); if (!want) for (const [a, c, d] of N6) this.dryQ.set((x + a) + ',' + (y + c) + ',' + (z + d), [x + a, y + c, z + d]); }
+    return want;
+  }
   flow() {
     if (!this.waterQ.size) return; const l = []; for (const [k, v] of this.waterQ) { l.push(v); this.waterQ.delete(k); if (l.length > 260) break; } const open = b => b == 0 || KIND[b] == 5, lv = b => b == WATER0 || b == WATERF ? 0 : b - WATER0;
     for (const [x, y, z] of l) {
       const c = this.chunkAt(x, z); if (!c) continue; let b = this.get(x, y, z); if (!isWater(b)) continue;
-      if (b != WATER0) { // 유지 조건
-        let want = 0; if (isWater(this.get(x, y + 1, z))) want = WATERF; else { let m = 9, src = 0; for (const [a, d] of N4) { const q = this.get(x + a, y, z + d); if (!isWater(q)) continue; if (q == WATER0) src++; if (q == WATERF && !OPAQUE[this.get(x + a, y - 1, z + d)]) continue; m = Math.min(m, lv(q)); } const u = this.get(x, y - 1, z); if (src > 1 && (OPAQUE[u] || u == WATER0)) want = WATER0; else if (m < 7) want = WATER0 + m + 1; }
-        if (want != b) { this.set(x, y, z, want, false); this.wakeAll(x, y, z); if (!want) continue; b = want; }
-      }
+      if (b != WATER0 && !(b = this.keep(x, y, z, b))) continue;
       const u = this.get(x, y - 1, z); if (open(u) || (isWater(u) && u != WATER0 && u != WATERF)) { this.set(x, y - 1, z, WATERF, false); this.wake(x, y - 1, z); if (b != WATER0) { this.fall(x, y - 1, z); continue; } } else if (isWater(u)) { if (b != WATER0) { this.fall(x, y, z); continue; } }
       const n = lv(b) + 1; if (n > 7) continue; // 가까운 낭떠러지가 있으면 그쪽으로만 흐른다(물줄기가 모인다)
       let bd = 9; const ds = N4.map(([a, d]) => { for (let k = 1; k < 5; k++) { const q = this.get(x + a * k, y, z + d * k); if (!open(q) && !(isWater(q) && q != WATER0)) return 9; const w = this.get(x + a * k, y - 1, z + d * k); if (open(w) || isWater(w)) { bd = Math.min(bd, k); return k; } } return 9; });
       for (let i = 0; i < 4; i++) { if (bd < 9 && ds[i] > bd) continue; const [a, d] = N4[i], q = this.get(x + a, y, z + d); if (open(q) || (isWater(q) && q != WATER0 && q != WATERF && lv(q) > n)) { if (!this.chunkAt(x + a, z + d)) { this.edgesPending.add([x, y, z]); continue; } this.set(x + a, y, z + d, WATER0 + n, false); this.wake(x + a, y, z + d); } }
     }
+    for (let k = 0; k < 2 && this.dryQ.size; k++) { const l = [...this.dryQ.values()]; this.dryQ.clear(); for (const [x, y, z] of l) { const b = this.get(x, y, z); if (isWater(b) && b != WATER0) this.keep(x, y, z, b); } } // 마름은 흐름보다 세 배 빨리 번진다
     if (this.edgesPending.size > 0 && Math.random() < .05) { for (const p of this.edgesPending) this.wake(...p); this.edgesPending.clear(); }
   }
   fall(x, y, z) { let b = y; while (b > 1 && isWater(this.get(x, b - 1, z)) && this.get(x, b - 1, z) == WATERF) b--; const u = this.get(x, b - 1, z); if (u == WATER0 || OPAQUE[u]) this.falls.set(x + ',' + z, [x + .5, u == WATER0 ? b - .1 : b + .2, z + .5]); }
