@@ -1,0 +1,4 @@
+.netlify/
+__pycache__/
+dist/
+node_modules/

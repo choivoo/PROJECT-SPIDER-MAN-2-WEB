@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>거대한 파도</title>
+<meta name="description" content="15m에서 90m까지 커지는 파도를 타는 서핑 게임. 휴대폰과 컴퓨터에서 바로 플레이하세요.">
+<meta name="theme-color" content="#04232b">
+<meta property="og:title" content="거대한 파도">
+<meta property="og:description" content="무너지는 파도보다 빠르게. 15m에서 90m까지 커지는 파도를 타세요.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="%SITE_URL%/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="거대한 파도">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-mode="loading">
+<canvas id="view" aria-label="파도 게임 화면"></canvas>
+<div id="edge" aria-hidden="true"></div>
+
+<div id="hud" aria-hidden="true">
+  <div class="score">
+    <b id="score">0</b>
+    <div class="row"><span id="mult">x1</span><span id="hearts"></span></div>
+  </div>
+  <div class="danger" id="danger">
+    <svg viewBox="0 0 300 44" preserveAspectRatio="xMidYMid meet">
+      <path class="sea" d="M0 38H300"/>
+      <g id="curl"><path d="M-64 38C-40 38-34 6-8 4 8 3 17 12 15 23 12 17 5 14-1 17-8 21-7 32 6 38Z"/></g>
+      <g class="me" transform="translate(272 37)"><path d="M-17-3C-8 3 9 3 19-6 8-2-6-3-17-3Z"/><path d="M-6-5-1-13-5-20 1-24 5-15 9-7 5-6 2-12-2-5Z"/><circle cx="1" cy="-28" r="3.6"/></g>
+    </svg>
+    <span id="gap">39m</span>
+  </div>
+  <div class="wave"><b><small>파도</small> <span id="height">15</span>m</b><span id="where">1단계, 0m</span></div>
+  <div class="speed"><b id="speed">0</b><small>km/h</small><div class="fuel"><i id="fuel"></i></div><span class="key">→ 부스트</span></div>
+  <p id="say"></p>
+  <div id="pops"></div>
+</div>
+
+<div id="touch">
+  <div id="zone"></div>
+  <div id="stick"><i></i></div>
+  <button class="tb brake" id="tBrake" type="button">감속</button>
+  <button class="tb jump" id="tJump" type="button">점프</button>
+  <button class="tb boost" id="tBoost" type="button"><span>부스트</span></button>
+</div>
+<button id="pauseBtn" type="button" aria-label="일시정지"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+
+<main id="title" class="sheet">
+  <h1>거대한 <span>파도</span></h1>
+  <p class="lead">무너지는 파도보다 빠르게.<br>15m에서 90m까지 커집니다.</p>
+  <button class="go" id="start" type="button" disabled>준비 중</button>
+  <p class="best" id="best" hidden></p>
+  <ul class="how keys">
+    <li><kbd>↑</kbd><kbd>↓</kbd> 오르내리며 속도 만들기</li>
+    <li><kbd>→</kbd> 부스트 <kbd>←</kbd> 감속</li>
+    <li><kbd>Space</kbd> 점프, 공중에서 <kbd>←</kbd><kbd>→</kbd> 스핀</li>
+  </ul>
+  <ul class="how thumbs">
+    <li><b>왼쪽 화면</b> 위아래로 끌어 파도를 오르내리세요</li>
+    <li><b>오른쪽 버튼</b> 부스트, 점프, 감속</li>
+    <li><b>공중에서</b> 왼쪽 화면을 옆으로 밀면 스핀</li>
+  </ul>
+</main>
+
+<section id="paused" class="sheet" role="dialog" aria-label="일시정지">
+  <h2>일시정지</h2>
+  <button class="go" id="resume" type="button">계속 타기</button>
+  <div class="opts">
+    <button type="button" id="optCam">카메라: 추적</button>
+    <button type="button" id="optSound">소리: 켬</button>
+    <button type="button" id="optFull" hidden>전체 화면</button>
+    <button type="button" id="optRestart">처음부터 다시</button>
+  </div>
+</section>
+
+<section id="over" class="sheet" role="dialog" aria-label="결과">
+  <h2>와이프아웃!</h2>
+  <p id="cause"></p>
+  <p class="final"><b id="final">0</b>점<em id="newBest" hidden>신기록</em></p>
+  <dl id="stats"></dl>
+  <button class="go" id="again" type="button">다시 타기</button>
+  <button class="sub" id="share" type="button">기록 공유</button>
+</section>
+
+<p id="fail" role="alert" hidden></p>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
