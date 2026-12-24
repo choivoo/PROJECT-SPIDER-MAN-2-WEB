@@ -6,7 +6,7 @@ fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(path.join(here, 'pub
 const r = await esbuild.build({ entryPoints: [path.join(here, 'src/main.js')], bundle: true, minify: true, format: 'esm', target: 'es2021', outfile: path.join(out, 'game.js'), metafile: true, legalComments: 'none' });
 console.log('dist/game.js', (r.metafile.outputs[Object.keys(r.metafile.outputs)[0]].bytes / 1024 | 0) + ' KB');
 if (process.argv.includes('--serve')) {
-  const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.vrm': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+  const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
   http.createServer((q, a) => {
     const f = path.join(out, path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '')); const g = f.endsWith('/') ? f + 'index.html' : f;
     if (!g.startsWith(out) || !fs.existsSync(g)) { a.writeHead(404); return a.end(); }

@@ -58,5 +58,5 @@ Playwright의 Chromium이 필요합니다.
 `src/moves.js` 주인공 동작 · `src/player.js` 조작과 판정 · `src/golem.js` 적 · `src/vfx.js` 이펙트 · `src/world.js` 맵 · `src/post.js` 화면 효과 · `src/rig.js` 뼈대 계산 · `src/net.js` 협동 · `src/audio.js` 소리(파일 없이 합성)
 
 동작, 적, 맵, 이펙트, 소리는 모두 이 저장소의 코드로 새로 만들었습니다. 다른 게임의 파일은 들어 있지 않습니다.
-`public/CrimsonLock.vrm`은 아바타의 텍스처를 WebP로 줄인 웹용입니다. 아바타를 다시 만들었다면 `python shrink-vrm.py ../avatar/CrimsonLock.vrm public/CrimsonLock.vrm`을 실행합니다.
+`public/crimson-lock.glb`은 아바타의 텍스처를 WebP로 줄인 웹용입니다(VRM은 GLB와 같은 형식이고, .vrm을 막는 호스팅이 있어 확장자만 바꿨습니다). 아바타를 다시 만들었다면 `python shrink-vrm.py ../avatar/CrimsonLock.vrm public/crimson-lock.glb`을 실행합니다.
 제목 글꼴은 송명체(SIL OFL, `public/song-OFL.txt`)이며 화면에 쓰는 글자만 담았습니다.
