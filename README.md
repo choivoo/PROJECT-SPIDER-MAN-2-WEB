@@ -58,7 +58,7 @@ pip install bpy numpy pillow
 python tools/blender/bake_materials.py [이름 ...]   # 바닥·벽 질감
 python tools/blender/bake_foliage.py [이름 ...]     # 잎·풀·꽃
 python tools/bleed_foliage.py                       # 잎을 구운 뒤 꼭 실행: 테두리 얼룩 방지
-python tools/blender/build_models.py                # 손, 도구, 사슴, 두루미, 물고기
+python tools/blender/build_models.py                # 손, 도구, 노루, 두루미, 비단잉어
 python tools/blender/render_icons.py                # 가방 그림
 ```
 
