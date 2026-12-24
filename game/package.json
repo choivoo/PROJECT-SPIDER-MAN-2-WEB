@@ -1,0 +1,21 @@
+{
+  "name": "crimson-lock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CRIMSON LOCK - browser action game for PC and mobile",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node test/play.mjs"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.7.0",
+    "esbuild": "^0.28.2",
+    "peerjs": "^1.5.5",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "peer": "^1.0.2"
+  }
+}

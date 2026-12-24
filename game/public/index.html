@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>CRIMSON LOCK</title><meta name="claude:search" content="CRIMSON LOCK, a Korean-language 3D anime action game: a red-haired girl fights a lantern-bearing golem with an umbrella under an upside-down red city. Normal combo, heavy attack, E skill, R ultimate, dash and parry, with keyboard and mouse, touch buttons or a gamepad. Boss fight, action RPG style combat, hack and slash.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0609"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="게임 화면"></canvas>
+<div id="hud" hidden>
+  <div id="boss"><div class="bn"><b>등불을 인 파수꾼</b><span id="bphase"></span></div><div class="bar hp"><i></i><em></em></div><div class="bar post"><i></i></div></div>
+  <div id="mate" hidden><span>동료</span><div class="bar hp"><i></i></div></div>
+  <div id="combo"><b></b><span>연격</span></div>
+  <div id="toast" role="status"></div><div id="nums"></div><div id="vig"></div>
+  <div id="me"><div id="gauge"><i></i><span>염원</span></div><div class="bar hp"><i></i><em></em></div><div class="bar st"><i></i></div></div>
+  <div id="skills">
+    <button data-act="attack" class="k big" aria-label="평타"><svg viewBox="0 0 48 48"><path d="M9 39C10 23 22 11 40 8 31 17 25 29 22 41 20 33 16 32 9 39Z"/></svg><u>평타</u></button>
+    <button data-act="heavy" class="k" aria-label="강공"><svg viewBox="0 0 48 48"><path d="M24 4l5 20 13 4-13 4-5 12-5-12-13-4 13-4z"/></svg><u>강공</u></button>
+    <button data-act="dash" class="k" aria-label="대시"><svg viewBox="0 0 48 48"><path d="M6 32l17-8L6 16l10-1 16 9-16 9zM20 34l16-10-16-10 9-1 14 11-14 11z"/></svg><u>대시</u></button>
+    <button data-act="jump" class="k" aria-label="점프"><svg viewBox="0 0 48 48"><path d="M24 7l14 17h-8v9H18v-9h-8zM13 38h22v4H13z"/></svg><u>점프</u></button>
+    <button data-act="e" class="k sk" id="kE" aria-label="가시 개화"><svg viewBox="0 0 48 48"><path d="M24 24C18 16 18 9 24 4c6 5 6 12 0 20zm0 0c8-6 15-6 20 0-5 6-12 6-20 0zm0 0c6 8 6 15 0 20-6-5-6-12 0-20zm0 0c-8 6-15 6-20 0 5-6 12-6 20 0z"/></svg><i class="cd"></i><s></s><u>E</u></button>
+    <button data-act="r" class="k sk ult" id="kR" aria-label="심홍의 자물쇠"><svg viewBox="0 0 48 48"><path d="M24 44C6 32 6 18 15 16c0-14 18-14 18 0 9 2 9 16-9 28zM19 16h10c0-8-10-8-10 0zm5 6a4 4 0 0 0-2 7l-1 7h6l-1-7a4 4 0 0 0-2-7z" fill-rule="evenodd"/></svg><i class="cd"></i><u>R</u></button>
+  </div>
+  <div id="stickZone"><div id="stick"><i></i></div></div>
+  <button id="pause" aria-label="일시정지"><i></i><i></i></button>
+</div>
+<div id="bars"><i></i><i></i></div>
+<section id="title" class="scr"><div class="tt"><p class="su">심홍의 자물쇠</p><h1>CRIMSON LOCK</h1>
+  <div class="go"><button id="bStart" disabled>불러오는 중</button><button id="bCoop" disabled>같이 하기</button><button id="bTrain" disabled>연습</button></div><div id="load"><i></i></div><p id="err" role="alert"></p></div>
+  <div class="how" id="how"></div></section>
+<section id="coop" class="scr mid" hidden><div class="box"><h2>같이 하기</h2><p>한 명이 방을 만들고, 다른 한 명이 숫자 다섯 자리를 입력하면 PC와 휴대폰에서 함께 싸울 수 있습니다.</p><div class="row"><button id="cHost">방 만들기</button><b id="cCode"></b></div><div class="row"><input id="cIn" inputmode="numeric" maxlength="5" placeholder="방 번호" aria-label="방 번호"><button id="cJoin">들어가기</button></div><p id="cMsg" role="status"></p><button class="txt" id="cBack">돌아가기</button></div></section>
+<section id="menu" class="scr mid" hidden><div class="box"><h2>일시정지</h2><label>효과음<input type="range" id="oV" min="0" max="1" step=".05"></label><label>음악<input type="range" id="oM" min="0" max="1" step=".05"></label><label>시점 감도<input type="range" id="oS" min=".3" max="2.2" step=".1"></label><label>화질<select id="oQ"><option value="auto">자동</option><option value="0">낮음</option><option value="1">보통</option><option value="2">높음</option></select></label><div class="how"></div><div class="row"><button id="mGo">계속하기</button><button id="mQuit">처음 화면</button></div></div></section>
+<section id="end" class="scr mid" hidden><div class="box"><h2 id="eT"></h2><dl id="eS"></dl><div class="row"><button id="eAgain">다시 싸우기</button><button id="eQuit">처음 화면</button></div></div></section>
+<script type="module" src="game.js"></script>
+</body></html>

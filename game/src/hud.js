@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import { clamp } from './util.js';
+const $ = s => document.querySelector(s);
+const PC = [['WASD', '이동'], ['마우스', '시점'], ['왼쪽 클릭', '평타 4단'], ['길게 누르기 · Q', '강공'], ['오른쪽 클릭 · Shift', '대시'], ['E', '가시 개화 · 적의 공격 순간에 쓰면 받아치기'], ['R', '궁극기'], ['Space', '점프 · 공중에서 클릭하면 내려찍기'], ['Tab', '적 고정 켜고 끄기'], ['Esc', '일시정지']];
+const MO = [['왼쪽 화면', '이동'], ['오른쪽 화면', '시점'], ['평타 길게', '강공'], ['대시 뒤 평타', '미끄러져 베기'], ['E', '가시 개화 · 적의 공격 순간에 쓰면 받아치기'], ['R', '궁극기']];
+export class Hud {
+  constructor(g) { this.g = g; this.el = $('#hud'); this.nums = Array.from({ length: 26 }, () => { const s = document.createElement('span'); $('#nums').append(s); return s; }); this.ni = 0; this.v = new THREE.Vector3(); this.c = {}; this.q = { bhp: $('#boss .hp'), bpo: $('#boss .post i'), boss: $('#boss'), ph: $('#bphase'), hp: $('#me .hp'), st: $('#me .st i'), ga: $('#gauge'), kE: $('#kE'), kR: $('#kR'), co: $('#combo'), mate: $('#mate') }; this.help(); }
+  help() { const L = this.g.input.touch ? MO : PC; document.querySelectorAll('.how').forEach(e => { e.replaceChildren(...L.flatMap(([a, b]) => { const x = document.createElement('b'), y = document.createElement('span'); x.textContent = a; y.textContent = b; return [x, y]; })); }); document.body.classList.toggle('touch', this.g.input.touch); }
+  put(k, v, f) { if (this.c[k] !== v) { this.c[k] = v; f(v); } }
+  bar(k, el, f) { const v = Math.round(clamp(f) * 1000) / 1000; this.put(k, v, () => { el.children[0].style.transform = `scaleX(${v})`; if (el.children[1]) el.children[1].style.transform = `scaleX(${v})`; }); }
+  toast(t) { const e = $('#toast'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+  num(p, n, k = '') { const v = this.v.copy(p).project(this.g.cam); if (v.z > 1) return; const s = this.nums[this.ni = (this.ni + 1) % this.nums.length], x = (v.x * .5 + .5) * innerWidth + (Math.random() - .5) * 90, y = (.5 - v.y * .5) * innerHeight + (Math.random() - .5) * 60; s.textContent = typeof n === 'number' ? n.toLocaleString('ko') : n; s.className = k; s.getAnimations().forEach(a => a.cancel()); s.animate([{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.7)`, opacity: 0 }, { transform: `translate(${x}px,${y - 8}px) translate(-50%,-50%) scale(1)`, opacity: 1, offset: .16 }, { transform: `translate(${x}px,${y - 30}px) translate(-50%,-50%) scale(1)`, opacity: 1, offset: .65 }, { transform: `translate(${x}px,${y - 62}px) translate(-50%,-50%) scale(.9)`, opacity: 0 }], { duration: k === 'h' ? 950 : 700, easing: 'ease-out' }); }
+  update() {
+    const g = this.g, p = g.me, b = g.boss, q = this.q; this.bar('b', q.bhp, b.hp / b.maxHp); this.put('po', Math.round(b.post), v => q.bpo.style.transform = `scaleX(${v / 100})`); this.put('p2', b.phase, v => { q.boss.classList.toggle('p2', v === 2); }); this.put('lv', b.name === 'stagger' ? '무너짐' : g.train ? '연습 중' : b.level > 1 ? `단계 ${b.level}` : '', v => q.ph.textContent = v);
+    this.bar('h', q.hp, p.hp / p.maxHp); this.put('s', Math.round(p.stam), v => q.st.style.transform = `scaleX(${v / 100})`); this.put('g', Math.round(p.gauge), v => { q.ga.style.setProperty('--g', v + '%'); q.ga.classList.toggle('full', v >= 100); });
+    const emp = p.deep > 0 && p.gauge >= 100; this.put('e', emp ? 'emp' : p.cdE > 0 ? Math.ceil(p.cdE * 5) : 0, v => { q.kE.classList.toggle('emp', emp); q.kE.classList.toggle('rdy', emp); q.kE.style.setProperty('--c', emp || !p.cdE ? '100%' : (1 - p.cdE / 7) * 100 + '%'); q.kE.querySelector('s').textContent = !emp && p.cdE > 0 ? Math.ceil(p.cdE) : ''; });
+    this.put('r', p.deep > 0 ? -Math.round(p.deep * 4) : Math.round(p.energy), v => { const d = p.deep > 0; q.kR.classList.toggle('rdy', !d && p.energy >= 100); q.kR.classList.toggle('emp', d); q.kR.style.setProperty('--c', (d ? p.deep / 16 * 100 : p.energy) + '%'); });
+    this.put('c', p.combo, v => { if (v > 1) { q.co.firstChild.textContent = v; q.co.classList.add('on'); q.co.classList.remove('hit'); void q.co.offsetWidth; q.co.classList.add('hit'); } else q.co.classList.remove('on'); });
+    this.put('m', !!g.mate, v => q.mate.hidden = !v); if (g.mate) this.bar('mh', q.mate.querySelector('.hp'), g.mate.hp / g.mate.maxHp); this.put('ci', !!(p.clip?.cine && !p.dead), v => { this.el.classList.toggle('cine', v); $('#bars').classList.toggle('on', v); });
+  }
+}

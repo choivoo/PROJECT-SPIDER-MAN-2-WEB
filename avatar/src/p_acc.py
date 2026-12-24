@@ -1,5 +1,6 @@
 """Ornaments: head band, bells, flowers, choker, tattoo, frog knots, chains, straps with padlocks, ribbons, gems."""
 import numpy as np
+import p_orn
 from PIL import Image
 from rig import *; from paint import *; from geo import *
 from p_coat import mirror_name, mbones, add_m
@@ -25,7 +26,7 @@ def build(c, T, mot, cloth):
     out = nrm((path - C0) / AX ** 2); V, F, U = lock(path, interp([0, .1, .9, 1], [.0030, .0046, .0046, .0030]), .0022, out, sec=8, ridge=0, r=M('gold')); m.add('headband', 'Gold', V, F, U, rigid(len(V), H))
     p = path[30] + [0, .0005, .004]; flat('bandtip', 'Gold', at((lambda e: (e[0], e[1], rect(e[2], M('gold'))))(extrude([(-.028, .0005), (-.012, -.0035), (0, -.0105), (.012, -.0035), (.028, .0005), (.012, .0052), (0, .0058), (-.012, .0052)], .003, bevel=.0008)), p, basis(out[30] + [0, -.55, .4])), H, mirror=False)
     # ---- bells
-    bc = np.array([.138, 1.469, -.052]); prof = [(.0330 * np.sin(t), -.0330 * np.cos(t)) for t in np.linspace(0, np.pi, 17)]; b = lathe(prof, 28); b = (b[0] * [-1, 1, -1], b[1], rect(b[2], M('bell'))); soft('bell', 'Gold', at(b, bc, basis([.75, .05, .65], (-.12, 1, 0))), H); soft('bellring', 'Gold', at(torus(.0075, .0022, 16, 6, r=M('gold')), bc + [-.006, .034, -.004], basis([.6, 0, .8])), H)
+    bc = np.array([.138, 1.469, -.052]); p_orn.bell(c, T, bc, H); soft('bellring', 'Gold', at(torus(.0075, .0022, 16, 6, r=M('gold')), bc + [-.006, .034, -.004], basis([.6, 0, .8])), H)
     # ---- small blue flowers beside the bells
     flower(c, 'headflower', np.array([.1085, 1.507, .000]), [.60, .16, .78], .0185, 5, 'petalb', 'blue', H, A, flat, soft)
     # ---- butterfly clip, character's left only
@@ -55,7 +56,7 @@ def build(c, T, mot, cloth):
     def G_(n, w_, h_, d_): g = gem(w_, h_, d_); return g[0], g[1], rect(g[2], M(n))
     z0 = fr(0, 1.262); [flat(n_, 'Gem', at(G_('diamond', w_, h_, d_), (0, y_, max(z0 if y_ < 1.28 else 0, fz(y_)) + o_), basis([0, .22, 1])), 'J_Bip_C_Neck', 15, False) for n_, w_, h_, d_, y_, o_ in (('chokerdia', .0068, .0066, .0032, 1.2725, .0045), ('chokerdia2', .0046, .0052, .0026, 1.2915, .0010), ('chokerdia3', .0112, .0098, .0022, 1.2660, .0015))]; z1 = fr(0, 1.247); flat('ruby2', 'Gem', at(G_('ruby', .0070, .0125, .0045), c.T(0, 1.1500, .0100), basis([0, .1, 1])), tw, 15, False); flat('ruby', 'Gem', at(G_('ruby', .0112, .0150, .0060), (0, 1.246, z1 + .006), basis([0, .35, 1])), UC, 15, False)
     # ---- corsage at the collar
-    fp = np.array([.047, 1.283, .046]); fn = nrm([.42, .10, 1]); flower(c, 'corsage', fp, fn, .0335, 6, 'petald', 'petalb', UC, A, flat, soft, mirror=False, two=True)
+    fp = np.array([.047, 1.283, .046]); fn = nrm([.42, .10, 1]); p_orn.black_flower(c, T, np.array([.0445, 1.2835, .050]), fn, UC)
     B = basis(fn)
     for i, (a, l, w_) in enumerate(((172, .034, .0115), (8, .034, .0115), (205, .028, .0080), (-25, .028, .0080))):
         d_ = np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), 0]); p = fp + B @ np.array([0, -.036, .002 - .003 * (i > 1)]); path = curve([p, p + B @ (d_ * l * .5 + [0, .002, .003]), p + B @ (d_ * l + [0, -.001, -.004])], 10); V, F, U = lock(path, interp([0, .25, .7, .93, 1], [.0035, .75 * w_, w_, w_ * .85, w_ * .45]), interp([0, .5, 1], [.0025, .0045, .002]), B[:, 2], sec=8, ridge=-.35, r=acc('ribbon')); m.add(f'bow{i}', 'Acc', V, F, U, tw(V))
@@ -159,7 +160,7 @@ def paint(c, T, mot):
         y0 = .03 + .92 * (k + .5) / 11; sg = 1 if k % 2 == 0 else -1; q = np.linspace(0, 1, 26); r = .16 * (1 - q * .78); an = q * 4.6 + (0 if sg > 0 else np.pi); s.line(np.c_[.5 - sg * .12 + r * np.cos(an) * 1.0, y0 + r * np.sin(an) * .16], 9, BL, .95); s.line([(.5 + sg * .24, y0 + .012), (.5 + sg * .36, y0 - .012), (.5 + sg * .30, y0 - .034)], 9, BL, .95, taper=True)
     s.line([(.035, 0), (.035, 1)], 9, '#11141a'); s.line([(.965, 0), (.965, 1)], 9, '#11141a'); s.line([(.10, 0), (.10, 1)], 4, '#3d4656'); s.line([(.90, 0), (.90, 1)], 4, '#3d4656')
     a = V('strapb'); a.px[:] = s.px; k_ = smooth(.50, .60, a.grid()[1])[..., None]; a.px[..., :3] = rgb('#25262d') * (1 - k_) + a.px[..., :3] * k_
-    s = V('petalb'); s.grad([(0, '#2f5f92'), (.35, '#3f7db4'), (1, '#7db6dc')]); [s.line([(.5, 0), (.5 + k * .10, .5), (.5 + k * .16, .85)], 6, '#2d5f94', .8, 1, taper=True) for k in (-2, -1, 0, 1, 2)]; s.line([(.0, .2), (.0, .6), (.12, .92), (.5, .995), (.88, .92), (1, .6), (1, .2)], 16, '#b9def0', .8, 3)
+    s = V('petalb'); s.grad([(0, '#4d86b4'), (.35, '#74b0d2'), (1, '#a9d6e8')]); [s.line([(.5, 0), (.5 + k * .10, .5), (.5 + k * .16, .85)], 6, '#2d5f94', .8, 1, taper=True) for k in (-2, -1, 0, 1, 2)]; s.line([(.0, .2), (.0, .6), (.12, .92), (.5, .995), (.88, .92), (1, .6), (1, .2)], 16, '#b9def0', .8, 3)
     s = V('petald'); s.grad([(0, '#0e0f16'), (.4, '#1d212f'), (1, '#343a50')]); [s.line([(.5, 0), (.5 + k * .10, .45), (.5 + k * .17, .8)], 8, '#0a0b11', .8, 1, taper=True) for k in (-2, -1, 0, 1, 2)]; s.ell(.36, .62, .12, .16, '#4d5674', .5, 18); s.line([(.0, .2), (.0, .6), (.12, .92), (.5, .992), (.88, .92), (1, .6), (1, .2)], 17, '#5a83ad', .95, 2)
     s = V('teal'); s.grad([(0, '#3f7f94'), (.6, '#6cb0bd'), (1, '#8fc9cf')]); 
     for k in range(9): s.line([(.1, k / 9 + .02), (.5, k / 9 + .06), (.9, k / 9 + .02), (.9, k / 9 + .09)], 5, '#2f6c82', .8)

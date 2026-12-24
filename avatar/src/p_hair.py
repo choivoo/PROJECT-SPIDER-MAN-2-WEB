@@ -4,6 +4,7 @@ from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from rig import *; from paint import *; from geo import *
 from p_coat import mirror_name, mbones, add_m
 from p_body import sidx
+import p_fringe
 
 C0 = np.array([0, 1.452, -.010]); AX = np.array([.0985, .1175, .121])
 
@@ -59,31 +60,9 @@ def build(c, T, mot):
         if chain:
             ch = m.chain(f'Bang_{nm}', H, [path[int(q_ * (n - 1))] for q_ in (.38, .66, 1.)]); c.bangs.append(ch[0]); tv = np.tile(t, len(V) // n + 1)[:len(V)]; JW = c.chainw((tv - .38) / .30, ch[:2], H)
         else: JW = rigid(len(V), H)
-        if nm not in OVER: m.add('bang_' + nm, 'Hair', V, F, U, JW); return
-        # Lower part of the fringe: drawn without depth, before the eyes, so brows, lashes and eyes stay on top of the hair from every angle.
-        # MToon's own outline needs depth, therefore each lock carries its ink line as an inverted hull and locks are painted inside-out.
-        N = vnormals(V, F); lo_ = V[F][..., 1].mean(1) < 1.482; hi = F[~lo_]; F = F[lo_]
-        if len(hi): m.add('bang_' + nm, 'Hair', V, hi, U, JW, N)
-        c.fringe.append((o, nm, V, F, U, JW, N))
-    c.bangs = []; c.fringe = []; OVER = {'Lcheek', 'Lmid', 'L2', 'L3', 'L4', 'C1', 'C2', 'C3', 'R1', 'R2', 'R3', 'R4', 'Rcheek', 'Rmid'} | {f'thin{k}' for k in range(5)}
-    m.material('HairFront', f'{T}/hair.png', shade=(.68, .42, .50), shift=-.02, toony=.90, gi=.2, rim=(.16, .05, .06), rimpow=4.5, mode='blend', queue=2960)
-    F_ = [('Lback', [(662, 200), (578, 292), (486, 420), (378, 600, .048), (340, 800, .020), (356, 965, .022)], 72, .021, 2, 1), ('Lout', [(672, 200), (606, 304), (530, 450), (434, 640, .070), (388, 820, .046), (408, 955, .048)], 68, .021, 0, 1), ('Lcheek', [(682, 216), (636, 330), (564, 490), (486, 690, .086), (468, 850, .080), (558, 990, .087)], 62, .017, 1, 1), ('L2', [(692, 216), (652, 350), (596, 530), (536, 690), (496, 790)], 44, .0135, 2, 0), ('L3', [(702, 216), (672, 370), (624, 540), (586, 650), (580, 752)], 40, .0165, 3, 0),
-          ('L4', [(713, 216), (690, 380), (652, 550), (632, 660), (650, 772)], 40, .0125, 0, 0), ('C1', [(724, 214), (706, 390), (682, 560), (684, 700), (720, 812)], 44, .0175, 1, 0), ('C2', [(738, 210), (722, 400), (705, 580), (715, 720), (752, 806)], 46, .0130, 2, 0), ('C3', [(752, 210), (765, 400), (768, 580), (782, 710), (822, 812)], 50, .0180, 3, 0),
-          ('R1', [(768, 214), (790, 390), (814, 560), (828, 680), (816, 800)], 42, .0125, 0, 0), ('R2', [(780, 216), (806, 380), (850, 550), (876, 640), (858, 742)], 38, .0165, 1, 0), ('R3', [(790, 216), (826, 370), (886, 550), (930, 660), (976, 765)], 42, .0130, 2, 0), ('R4', [(802, 216), (850, 360), (930, 550), (984, 690), (1022, 790)], 44, .0165, 3, 0),
-          ('Rcheek', [(812, 216), (864, 330), (940, 490), (1004, 690, .086), (1022, 850, .080), (932, 990, .087)], 62, .017, 0, 1), ('Rout', [(822, 200), (894, 304), (964, 450), (1060, 640, .070), (1106, 820, .046), (1074, 1002, .048)], 68, .021, 1, 1), ('Rback', [(832, 200), (922, 292), (1010, 420), (1116, 600, .048), (1154, 800, .020), (1138, 965, .022)], 72, .021, 3, 1)]
-    F_ += [('Lmid', [(677, 200), (620, 318), (548, 470), (462, 665, .072), (424, 840, .050), (478, 985, .052)], 56, .0185, 2, 1), ('Rmid', [(817, 200), (878, 318), (950, 470), (1034, 665, .072), (1072, 840, .050), (1012, 985, .052)], 56, .0185, 3, 1)]
-    F_ += [('Lside', [(392, 395, .016), (352, 560, .010), (338, 740, .004), (364, 925, .008)], 56, .012, 1, 1), ('Rside', [(1102, 395, .016), (1142, 560, .010), (1156, 740, .004), (1130, 925, .008)], 56, .012, 2, 1)]
-    for nm, px, W, o, i, ch in F_: flk(nm, [(p[0], p[1] - 16 * (p[1] < 220 and p[1] > 200), *p[2:]) for p in px], W, o, i, chain=ch)
-    # thinner accent strands on top of the fringe
-    for k, (px, W, o) in enumerate((([(660, 225), (512, 430), (430, 640), (392, 800), (420, 975)], 16, .023), ([(834, 225), (990, 430), (1070, 640), (1104, 800), (1052, 940)], 16, .023))): flk(f'thin{k}', px, W, o, k, h=.0035)
-    ink = rect(np.full((1, 2), .5), A.uv('ink'))
-    for o, nm, V, F, U, JW, N in sorted(c.fringe, key=lambda q: q[0]): m.add('bang_' + nm + '_ink', 'HairFront', V + N * (.00095 * (1 - smooth(1.440, 1.480, V[:, 1])))[:, None], F[:, ::-1], np.repeat(ink, len(V), 0), JW, N); m.add('bang_' + nm + '_low', 'HairFront', V, F, U, JW, N)
-    # hair between fringe and head band, sweeping back over the temples
-    for sg in (1, -1):
-        for k, (y1, z1) in enumerate(((1.535, .035), (1.51, .02), (1.485, .008))):
-            p0 = np.array([sg * (.028 + .018 * k), 1.562 - .010 * k, .058 - .006 * k]); q = []
-            for t in np.linspace(0, 1, 6): x = sg * (abs(p0[0]) + (.108 - abs(p0[0])) * np.sin(t * np.pi / 2)); y = p0[1] + (y1 - .075 - p0[1]) * t ** 1.3; q.append((x, y, min(zE(x, y, .012), .085 - .062 * t)))
-            path = curve(q, 14); nu = nrm(path - C0); V, F, U = lock(path, interp([0, .3, .8, 1], [.010, .018, .016, .004]), .006, nu, r=col('bang', k)); U[:, 1] = np.clip((1.578 - V[:, 1]) / .235, .01, .99); m.add(f'temple{k}{sg}', 'Hair', V, F, U, rigid(len(V), H))
+        m.add('bang_' + nm, 'Hair', V, F, U, JW)
+    c.bangs = []; p_fringe.build(c, T)
+    for nm, px, W, o, i, ch in (('Lback', [(662, 184), (578, 292), (486, 420), (378, 600, .048), (340, 800, .020), (356, 965, .022)], 72, .014, 2, 1), ('Rback', [(832, 184), (922, 292), (1010, 420), (1116, 600, .048), (1154, 800, .020), (1138, 965, .022)], 72, .014, 3, 1)): flk(nm, px, W, o, i, chain=ch)
     # ---------------------------------------------------------------- ahoge
     a = np.array([(748, 222), (786, 160), (806, 95), (775, 42), (700, 50), (625, 125), (575, 240), (560, 350), (585, 445), (640, 515), (722, 556)], float); ax_, ay_ = fX(a[:, 0]), fY(a[:, 1]); z = np.r_[.054, .046, .036, .032, .044, .076, zE(ax_[6:], ay_[6:], np.array([.040, .040, .037, .035, .034]))]; path = curve(np.c_[ax_, ay_, z], 40); T_ = np.gradient(path, axis=0); V, F, U = lock(path, interp([0, .15, .5, .8, 1], [.0030, .0042, .0046, .0036, 0]), interp([0, .5, 1], [.0028, .0032, .0006]), [0, .25, 1], sec=8, r=col('tail', 1)); ch = m.chain('Ahoge', H, [path[k] for k in (2, 11, 21, 39)]); t = np.tile(np.linspace(0, 1, 40), 9)[:len(V)]; m.add('ahoge', 'Hair', V, F, U, c.chainw(np.interp(t, [0, 2 / 39, 11 / 39, 21 / 39, 1], [-.35, 0, 1, 2, 3]), ch[:3], H)); c.ahoge = ch
     # ---------------------------------------------------------------- buns
