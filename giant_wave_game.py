@@ -757,7 +757,7 @@ class Nodes:
 
 def new_material(name, alpha=False, shadow=True):
     m = bpy.data.materials.new(PREFIX + name)
-    if not m.use_nodes:
+    if m.node_tree is None:                                          # 5.0 부터는 처음부터 노드가 있음
         m.use_nodes = True
     if alpha:
         if hasattr(m, "surface_render_method"):
@@ -852,7 +852,7 @@ def soft_material(name, radial):
 
 def make_world(scene):
     w = bpy.data.worlds.new(PREFIX + "Sky")
-    if not w.use_nodes:
+    if w.node_tree is None:                                          # 5.0 부터는 처음부터 노드가 있음
         w.use_nodes = True
     n = Nodes(w.node_tree)
     d = n("ShaderNodeTexCoord").outputs["Generated"]
