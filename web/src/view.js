@@ -8,6 +8,8 @@ const G = 9.81, TAU = Math.PI * 2, TRAIL = 70;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 0, 1), AXIS_X = V(1, 0, 0), AXIS_Y = V(0, 1, 0);
 const COUNTS = { ring: 50, buoy: 12, log: 12, shark: 12 };
+const VIEW_WIDE = [-.74, -.98, .12, .95, .42, .2], VIEW_WIDE_PHONE = [-.74, -.98, .12, 1.12, .42, .22];
+const VIEW_TALL = [-1.2, -.62, .42, 1.6, .22, -.12];
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
 const uni = (a, b) => a + (b - a) * Math.random();
 
@@ -278,13 +280,17 @@ export class View {
       want = p.clone().add(V(.55 * d, -d, .10 * d));
       look = p.clone().add(V(-.10 * H, 0, .16 * H));
     } else {                                                         // 뒤에서 추적, 배럴 안에서는 터널 속으로
-      const q = g.q, inside = q < 1.9 ? 1 - smooth(.7, 1.9, q) : 0, d = 7.5 * k + .10 * H;
-      const chase = p.clone().add(V(-.74 * d, -.98 * d, .12 * d));
+      const q = g.q, inside = 1 - smooth(lerp(.7, .2, tall), lerp(1.9, 1.1, tall), q), d = 7.5 * k + .10 * H;
+      // [카메라 위치, 바라보는 곳]. 세로 화면은 좌우가 좁으므로 더 뒤로 돌아가 앞을 길게 봅니다
+      const wide = this.mobile ? VIEW_WIDE_PHONE : VIEW_WIDE, [cx, cy, cz, lx, ly, lz] = wide.map((v, i) => lerp(v, VIEW_TALL[i], tall) * d);
+      const chase = p.clone().add(V(cx, cy, cz));
+      // 세로 화면에서 말리는 곳에 가까워지면 물마루가 서퍼를 가리지 않게 카메라를 낮춥니다
+      chase.z = lerp(chase.z, Math.min(chase.z, .5 * H + k), tall * (1 - smooth(1.8, 2.8, q)));
       const back = Math.min(.5 * H, 9 + .12 * H, Math.max(3.5 * k, (q + .85) * .75 * H));
       const tube = V(p.x - back, lerp(p.y, -.62 * H, .55), Math.max(p.z + 1.2 * k, .34 * H));
       want = chase.lerp(tube, inside);
-      look = p.clone().add(V(lerp(this.mobile ? 1.12 : .95, .5, tall) * d, lerp(.42, .3, tall) * d, lerp(this.mobile ? .22 : .36, .3, tall) * d))
-        .lerp(p.clone().add(V(4 * k, -.03 * H, .09 * H)), inside);
+      look = p.clone().add(V(lx, ly, lz))
+        .lerp(p.clone().add(V(4 * k + .2 * H * tall, -.03 * H, .09 * H)), inside);
     }
     want.z = Math.max(want.z, 1.6 + .02 * H);
     if (!this.camPos) { this.camPos = want.clone(); this.camLook = look.clone(); }
