@@ -2,8 +2,46 @@
 
 ## 거대한 파도 (Giant Wave)
 
-Blender 안에서 바로 플레이하는 빅웨이브 서핑 게임입니다. 뒤에서 말려 무너지는 파도를 피해 달리세요.
-파도는 15m에서 시작해 90m까지 커집니다. 파도, 서퍼, 하늘, 소리까지 전부 `giant_wave_game.py` 한 파일의 코드로 만들어집니다.
+뒤에서 말려 무너지는 파도를 피해 달리는 빅웨이브 서핑 게임입니다. 파도는 15m에서 시작해 90m까지 커집니다.
+
+**바로 하기: https://giant-wave-surf.netlify.app** (휴대폰, 컴퓨터 모두 가능)
+
+![웹판](docs/web.jpg)
+
+두 가지 판이 있고 파도 모양과 규칙은 같습니다.
+
+- **웹판** (`web/`): 브라우저에서 실행. Three.js 사용
+- **Blender판** (`giant_wave_game.py`): Blender 안에서 실행. 파도, 서퍼, 하늘, 소리까지 한 파일의 코드로 생성
+
+## 웹판
+
+### 휴대폰 조작
+
+| 손가락 | 동작 |
+| --- | --- |
+| 왼쪽 화면을 위아래로 끌기 | 파도 위아래로 이동 |
+| 공중에서 왼쪽 화면을 옆으로 밀기 | 스핀 |
+| 오른쪽 버튼 | 부스트, 점프, 감속 |
+
+컴퓨터에서는 아래 Blender판과 같은 키를 쓰고, `M` 으로 소리를 끕니다. 최고 점수는 브라우저에 저장됩니다.
+
+### 개발과 배포
+
+```sh
+cd web
+npm install
+npm run dev      # 개발 서버
+npm test         # 파도와 규칙이 Blender판과 같은지 확인
+npm run build    # web/dist 에 결과물 생성
+```
+
+Netlify 설정은 `netlify.toml` 에 있습니다. 지금 사이트는 코드를 직접 올려 배포한 것이라 GitHub에 푸시해도 자동으로 바뀌지 않습니다.
+자동 배포를 원하면 Netlify 프로젝트 `giant-wave-surf` 의 설정에서 이 저장소를 연결하세요.
+
+Blender판의 파도나 모델을 고쳤다면 `python web/tools/export_from_blender.py` (bpy 필요)로 웹판 데이터를 다시 뽑습니다. 게임 규칙은 `web/src/game.js` 에서 따로 고쳐야 합니다.
+제목 글꼴은 Black Han Sans(SIL OFL 1.1, `web/public/display-font-LICENSE.txt`)에서 쓰는 글자만 추린 것이며, 화면 문구를 바꾸면 `web/tools/make_font.py` 로 다시 만듭니다.
+
+## Blender판
 
 ![게임 화면](docs/preview.jpg)
 
