@@ -3,7 +3,16 @@
 브라우저에서 바로 하는 3D 액션 게임입니다. PC와 휴대폰에서 같은 게임이 열리고, 두 사람이 함께 싸울 수 있습니다.
 주인공은 [`avatar/CrimsonLock.vrm`](../avatar/)입니다.
 
-바로 하기: https://crimson-lock.netlify.app
+바로 하기: https://crimson-lock.netlify.app (공개 주소의 버전은 [`Operations/README.md`](../Operations/README.md)에 적어 둡니다)
+
+## 이야기 (v0.2)
+
+제1장 **거꾸로 매달린 도시**. 처음 화면의 "이야기 시작"으로 들어갑니다. 하강역에서 시작해 거리와 등불 광장을 지나 서쪽 거주 구역, 동쪽 폐허, 아래 통로의 종 셋을 울리고 북쪽에서 등불을 인 파수꾼을 만납니다.
+
+- 진행은 이 브라우저에 자동으로 저장됩니다. 향로에서 쉬면 체력이 차고, 쓰러지면 마지막으로 저장된 자리에서 일어납니다.
+- 대화는 화면을 누르거나 Space로 넘깁니다. 자동, 기록, 건너뛰기가 있고 선택지는 숫자 키로도 고릅니다. 장면은 건너뛸 수 있습니다.
+- 기억 조각 9개 가운데 3개를 모을 때마다 최대 체력이 늘어납니다.
+- 음성은 없습니다. 자막과 소리로만 진행합니다.
 
 ## 실행
 
@@ -27,7 +36,8 @@ npm run build    # dist/ 생성
 | E 가시 개화 | E | E | LB, RB |
 | R 심홍의 자물쇠 | R | R | RT |
 | 점프 / 내려찍기 | Space / 공중에서 평타 | 점프 / 공중에서 평타 | A / 공중에서 X |
-| 적 고정 | F, Tab, 휠 클릭 | | 오른쪽 스틱 누르기 |
+| 말 걸기 / 살피기 | F | 가운데에 뜨는 버튼 | 십자키 위 |
+| 적 고정 | F(살필 것이 없을 때), Tab, 휠 클릭 | | 오른쪽 스틱 누르기 |
 | 일시정지 | Esc, P | 오른쪽 위 | |
 
 ## 싸우는 법
@@ -49,16 +59,16 @@ npm run build    # dist/ 생성
 ## 시험
 
 ```
-npm run build && npm test          # 조작, 터치, 패배, 협동 네 가지를 동시에
-node test/play.mjs coop            # 하나만
+npm run build && npm test          # 전부 (열 묶음을 네 개씩 동시에)
+node test/play.mjs coop            # 하나만: pc touch lose coop foes story mobile perf chapter explore
 ```
 
 Playwright의 Chromium이 필요합니다.
 
 ## 구성
 
-`src/moves.js` 주인공 동작 · `src/player.js` 조작과 판정 · `src/golem.js` 적 · `src/vfx.js` 이펙트 · `src/world.js` 맵 · `src/post.js` 화면 효과 · `src/rig.js` 뼈대 계산 · `src/net.js` 협동 · `src/audio.js` 소리(파일 없이 합성)
+`src/moves.js` 주인공 동작 · `src/player.js` 조작과 판정 · `src/golem.js` 적 · `src/vfx.js` 이펙트 · `src/world.js` 맵 · `src/post.js` 화면 효과 · `src/rig.js` 뼈대 계산 · `src/story.js` 이야기 진행 · `src/chapter1.js` 제1장 · `src/talk.js` 대화와 안내 화면 · `src/save.js` 저장 · `src/town.js` 역전도시 지형 · `src/foes.js` 잔향과 주민 · `src/props.js` 소품 · `src/hero.js` 주인공 셰이딩과 표정 · `src/net.js` 협동 · `src/audio.js` 소리(파일 없이 합성)
 
 동작, 적, 맵, 이펙트, 소리는 모두 이 저장소의 코드로 새로 만들었습니다. 다른 게임의 파일은 들어 있지 않습니다.
-`public/crimson-lock.glb`은 아바타의 텍스처를 WebP로 줄인 웹용입니다(VRM은 GLB와 같은 형식이고, .vrm을 막는 호스팅이 있어 확장자만 바꿨습니다). 아바타를 다시 만들었다면 `python shrink-vrm.py ../avatar/CrimsonLock.vrm public/crimson-lock.glb`을 실행합니다.
+`public/crimson-lock.glb`은 아바타의 텍스처를 WebP로 줄인 웹용입니다(VRM은 GLB와 같은 형식이고, .vrm을 막는 호스팅이 있어 확장자만 바꿨습니다). 아바타를 다시 만들었다면 `python shrink-vrm.py ../avatar/CrimsonLock.vrm public/crimson-lock.glb` 다음에 `node pack-avatar.mjs`를 실행합니다(맨 위 설명 참고).
 제목 글꼴은 송명체(SIL OFL, `public/song-OFL.txt`)이며 화면에 쓰는 글자만 담았습니다.
