@@ -214,7 +214,7 @@ export class World {
     this.slow = Math.max(0, this.slow - real); this.tsT = this.slow > 0 ? .32 : 1; this.ts = damp(this.ts, this.tsT, 14, real); const dt = real * this.ts; this.t += dt; this.st.time += dt; const g = this.gfx; g.fx.update(dt);
     this.scrollV = damp(this.scrollV, this.scrollT, 1.6, dt); this.scroll += this.scrollV * dt; this.bd?.update(dt, this.t, this.scroll, this.prog);
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) { this.combo = 0; } }
-    for (const c of this.scripts) c.update(dt); if (this.scripts.some(c => c.done)) this.scripts = this.scripts.filter(c => !c.done);
+    for (const c of this.scripts) try { c.update(dt); } catch (e) { console.error(e); c.done = true; } if (this.scripts.some(c => c.done)) this.scripts = this.scripts.filter(c => !c.done);
     this.players.forEach((p, i) => this.updPlayer(p, pads[i], i === 0 ? drag : null, i === 0 ? mouse : null, dt, real)); if (!this.over && this.players.every(p => p.out)) this.over = true;
     this.updShots(dt); this.updEnemies(dt); this.updBullets(dt); this.updItems(dt);
     for (const v of this.vis) v.t += dt; this.vis = this.vis.filter(v => v.t < v.life);

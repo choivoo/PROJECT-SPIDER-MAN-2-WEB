@@ -31,15 +31,19 @@ function* pick(w: World, f: Flow): Script { const o = rollMods(w); if (!o.length
 const snap = (w: World) => ({ ...w.st, combo: 0 });
 function rate(w: World, name: string, a: ReturnType<typeof snap>): StageResult { const s = w.st; const kill = Math.min(1, (s.kills - a.kills) / Math.max(1, s.spawned - a.spawned)); const deaths = s.deaths - a.deaths, bombs = s.bombs - a.bombs, graze = s.graze - a.graze, medals = s.medals - a.medals, perfect = s.perfect - a.perfect; const pts = kill * 50 + Math.min(20, graze / 12) + Math.min(20, perfect * 1.2) + (deaths === 0 ? 20 : 10 - deaths * 9) - bombs; const rank = pts >= 86 && deaths === 0 ? 'S' : pts >= 70 ? 'A' : pts >= 48 ? 'B' : 'C'; const bonus = Math.round((kill * 30000 + graze * 100 + medals * 150 + perfect * 1000 + (deaths === 0 ? 30000 : 0)) * (rank === 'S' ? 2 : 1) / 100) * 100; return { name, kill, graze, medals, perfect, deaths, bombs, combo: w.maxCombo, bonus, rank }; }
 
+/** 진행 각본에서 예외가 나면 각본만 끝나 적이 영영 나오지 않는다. 현재 스테이지부터 다시 이어 간다 */
+export function* guard(w: World, make: () => Script): Script {
+  for (let n = 0; ; n++) try { return yield* make(); } catch (e) { console.error(e); if (n >= 3) throw e; w.cfg = { ...w.cfg, stage: w.stage || w.cfg.stage }; w.clearing = false; w.boss = null; w.enemies.length = 0; w.gfx.fadeT = 1; w.gfx.warpT = 0; w.hud.boss(null); w.hud.toast('신호 복구, 작전 재개', 'warn'); yield .5; }
+}
 export function* story(w: World, f: Flow): Script {
-  let first = true; const start = w.cfg.stage;
-  for (let loop = 0; ; loop++) {
+  let first = true; const start = w.cfg.stage; let from = start - 1;
+  for (let loop = w.loop; ; loop++, from = 0) {
     w.loop = loop;
-    for (let i = loop ? 0 : start - 1; i < 6; i++) {
+    for (let i = from; i < 6; i++) {
       const s = STAGES[i]; w.stage = s.id; w.hpMul = [1, 1.3, 1.6, 1.95, 2.3, 2.6][i];
       if (first) { w.setBackdrop(s.bg, s.dim); w.scrollT = w.scrollV = s.scroll; w.gfx.fadeT = 1; first = false; yield .3; } else yield* warp(w, s.bg, s.dim, s.scroll);
       if (s.id > save.maxStage) { save.maxStage = s.id; persist(); }
-      const a = snap(w); w.sfx.music('s' + s.id, .8); w.hud.banner(s.name, `STAGE ${loop ? loop + 1 + '-' : ''}${s.id}  ${s.en}`, 'stage'); yield 2.4; w.run(talk(w, s.intro)); yield 1.4;
+      const a = snap(w); w.sfx.music('s' + s.id, .8); w.hud.banner(s.name, `STAGE ${loop ? loop + 1 + '-' : ''}${s.id}  ${s.en}`, 'stage'); yield 1.3; w.run(talk(w, s.intro)); yield .5;
       yield* playWaves(w, s); yield* boss(w, i, s.bossTalk);
       w.clearing = true; w.clearBullets(false); f.unlock('stage' + s.id); w.sfx.music('clear', .2); w.hud.radio(...s.clear); yield 1.2;
       const r = rate(w, s.name, a); w.addScore(r.bonus / w.d.score); if (r.rank === 'S') f.unlock('rankS'); if (r.deaths === 0) f.unlock('nodeath'); if (r.bombs === 0) f.unlock('nobomb'); let ok = false; f.stageResult(w, r, () => (ok = true)); yield () => ok;

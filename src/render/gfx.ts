@@ -5,7 +5,11 @@ import { makeAtlas, makeGlyphs, Particles, SpriteBatch } from './sprites';
 import { ModelBatches } from './batch';
 
 export const W = 18, H = 30; // 전투 평면 크기 (논리 단위)
-export type Quality = 'low' | 'mid' | 'high';
+export type Quality = 'min' | 'low' | 'mid' | 'high';
+/** 화질 단계. min 은 그래픽 가속이 없는 기기를 위한 자동 전용 단계 */
+const TIER: Record<Quality, { dpr: number; px: number; msaa: number; bloom: number; shift: number; fx: number }> = {
+  min: { dpr: 1, px: .24e6, msaa: 0, bloom: 3, shift: 2, fx: .3 }, low: { dpr: 1, px: .75e6, msaa: 0, bloom: 4, shift: 2, fx: .45 }, mid: { dpr: 1.5, px: 1.6e6, msaa: 2, bloom: 5, shift: 1, fx: .75 }, high: { dpr: 2, px: 3.2e6, msaa: 4, bloom: 5, shift: 1, fx: 1 },
+};
 
 const V = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const DOWN = `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float th;
@@ -40,7 +44,7 @@ interface Shock { x: number; y: number; r: number; v: number; a: number; life: n
 export class Gfx {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(34, 1, 1, 900);
   atlas: THREE.Texture; under: SpriteBatch; over: SpriteBatch; text: SpriteBatch; fx: Particles; models: ModelBatches;
-  quality: Quality = 'high'; pr = 1; w = 1; h = 1; wide = false;
+  quality: Quality = 'high'; software = false; pr = 1; w = 1; h = 1; wide = false;
   private rt: THREE.WebGLRenderTarget; private downs: THREE.WebGLRenderTarget[] = []; private ups: THREE.WebGLRenderTarget[] = []; private quad = new FullScreenQuad();
   private mDown = mk(DOWN, { t: null, px: new THREE.Vector2(), th: 0 }); private mUp = mk(UP, { t: null, base: null, px: new THREE.Vector2(), k: 1 });
   mComp = mk(COMP, { t: null, tb: null, bloom: .8, asp: 1, ab: 0, warp: 0, vig: .55, scan: 0, time: 0, desat: 0, fade: 1, invert: 0, shock: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)), hole: new THREE.Vector4(0, 0, 0, 0), flash: new THREE.Vector4(1, 1, 1, 0), grade: new THREE.Vector3(1, 1, 1), res: new THREE.Vector2() });
@@ -52,6 +56,7 @@ export class Gfx {
 
   constructor(public canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
+    const gl = this.renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'); this.software = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
     this.renderer.autoClear = true; this.renderer.info.autoReset = false; this.renderer.setClearColor(0x000000, 1);
     this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.atlas = makeAtlas(); this.under = new SpriteBatch(this.atlas, 3000, 20); this.fx = new Particles(this.atlas, 5000, 30); this.over = new SpriteBatch(this.atlas, 3600, 40); this.text = new SpriteBatch(makeGlyphs(), 600, 50, { grid: 8, flip: true });
@@ -60,17 +65,17 @@ export class Gfx {
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
   }
 
-  setQuality(q: Quality) { this.quality = q; this.resize(); this.fx.density = q === 'low' ? .45 : q === 'mid' ? .75 : 1; }
+  setQuality(q: Quality) { this.quality = q; this.resize(); this.fx.density = TIER[q].fx; }
 
   resize() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight); this.w = w; this.h = h;
-    const dpr = devicePixelRatio || 1; const cap = this.quality === 'low' ? 1 : this.quality === 'mid' ? 1.5 : 2;
-    let pr = Math.min(dpr, cap); const maxPx = this.quality === 'low' ? 0.75e6 : this.quality === 'mid' ? 1.6e6 : 3.2e6; pr = Math.min(pr, Math.sqrt(maxPx / (w * h))); this.pr = pr;
+    const dpr = devicePixelRatio || 1, T = TIER[this.quality];
+    const pr = Math.min(dpr, T.dpr, Math.sqrt(T.px / (w * h))); this.pr = pr;
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     const pw = Math.max(2, Math.floor(w * pr)), ph = Math.max(2, Math.floor(h * pr));
-    this.rt.dispose(); this.rt = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, samples: this.quality === 'low' ? 0 : this.quality === 'mid' ? 2 : 4, depthBuffer: true });
+    this.rt.dispose(); this.rt = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, samples: T.msaa, depthBuffer: true });
     [...this.downs, ...this.ups].forEach(r => r.dispose()); this.downs = []; this.ups = [];
-    const n = this.quality === 'low' ? 4 : 5; let bw = pw >> 1, bh = ph >> 1; if (this.quality === 'low') { bw >>= 1; bh >>= 1; }
+    const n = T.bloom; let bw = pw >> T.shift, bh = ph >> T.shift;
     for (let i = 0; i < n; i++) { const o = { type: THREE.HalfFloatType, depthBuffer: false }; this.downs.push(new THREE.WebGLRenderTarget(Math.max(1, bw), Math.max(1, bh), o)); if (i < n - 1) this.ups.push(new THREE.WebGLRenderTarget(Math.max(1, bw), Math.max(1, bh), o)); bw >>= 1; bh >>= 1; }
     (this.mComp.uniforms.res.value as THREE.Vector2).set(w, h); this.mComp.uniforms.asp.value = w / h;
     this.fit();
