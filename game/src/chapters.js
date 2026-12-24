@@ -1,3 +1,4 @@
 // The chapters in order.
-import c1 from './chapter1.js';
-export const CHAPTERS = { 1: c1 };
+import c1 from './chapter1.js'; import c2 from './chapter2.js'; import { START } from './save.js';
+export const CHAPTERS = { 1: c1, 2: c2 };
+for (const k in CHAPTERS) START[k] = CHAPTERS[k].start;

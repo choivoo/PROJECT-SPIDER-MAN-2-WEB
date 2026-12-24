@@ -26,7 +26,7 @@ export class Party {
   // ---- the change itself
   ready(i) { const q = this.men[this.ids[i]]; return q && q !== this.g.me && !q.dead && (this.cd <= 0 || this.chainT > 0); }
   pick(i, o = {}) {
-    const g = this.g, p = g.me, q = this.men[this.ids[i]]; if (!q || q === p || g.cutting || g.over) return false; if (q.dead) { g.hud.toast('쓰러져 있다'); return false; } const free = this.chainT > 0; if (this.cd > 0 && !free && !o.force) return false; if (!p.dead && !free && !p.can('swap') && !o.force) return false; if (g.climb?.on || p.swim) return false;
+    const g = this.g, p = g.me, q = this.men[this.ids[i]]; if (!q || q === p || g.cutting || g.over) return false; if (q.dead) { g.hud.toast('쓰러져 있다'); return false; } const free = this.chainT > 0; if (this.cd > 0 && !free && !o.force) return false; if (!p.dead && !free && !p.can('swap') && !o.force) return false; if (g.climb?.on || p.swim || this.actors.includes(q)) return false;
     const T = g.target(p.pos), near = T && T.distanceTo(p.pos) < 11, act = p.clip && !p.dead && !p.clip.dash && !p.clip.loop && !['hit', 'hitB', 'hitL', 'hitR', 'land', 'jump', 'fall', 'glide', 'guard', 'guardHit', 'deflect', 'gbreak', 'down', 'roll'].includes(p.name), left = p.at(p.air ? 0 : -.75, 0, -.5);
     q.pos.copy(act && near ? left : p.pos); q.yaw = p.yaw; q.floor = p.floor; q.vy = p.air ? Math.max(p.vy, 1) : 0; q.air = p.air; q.airN = 0; q.airD = 1; q.sp = p.sp; q.want = p.want; q.wantM = p.wantM; q.buf = null; q.inv = Math.max(q.inv, .35); q.vis = 1; q.root.visible = true; q.out_ = q.swapped = false; q.clip = null; q.name = null; q.combo = p.combo; q.comboT = p.comboT; q.cur.set(q.def.ready ?? q.cur); q.out.set(q.cur);
     // whoever leaves finishes the blow first

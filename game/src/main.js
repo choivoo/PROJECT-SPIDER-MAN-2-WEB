@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin } from '@pixiv/three-vrm';
 import { G, clamp, damp, lerp, rand, wrap } from './util.js';
-import { Look } from './hero.js'; import { Post } from './post.js'; import { World } from './world.js'; import { VFX, WHITE, RED, GOLD } from './vfx.js'; import { Player } from './player.js'; import { Golem } from './golem.js'; import { Doll, Shots } from './foes.js'; import { Story } from './story.js'; import { CamCtl } from './camera.js'; import { Input } from './input.js'; import { BOSS, NAMED, DUEL } from './bosses.js'; import { Audio_ } from './audio.js'; import { Net } from './net.js'; import { Hud } from './hud.js'; import { Town } from './town.js'; import { side } from './combat.js'; import { Party } from './party.js'; import { Select } from './select.js'; import { CAST } from './cast.js'; import { Growth } from './growth.js';
+import { Look } from './hero.js'; import { Save } from './save.js'; import { Post } from './post.js'; import { World } from './world.js'; import { VFX, WHITE, RED, GOLD } from './vfx.js'; import { Player } from './player.js'; import { Golem } from './golem.js'; import { Doll, Shots } from './foes.js'; import { Story } from './story.js'; import { CamCtl } from './camera.js'; import { Input } from './input.js'; import { BOSS, NAMED, DUEL } from './bosses.js'; import { Audio_ } from './audio.js'; import { Net } from './net.js'; import { Hud } from './hud.js'; import { Town } from './town.js'; import { side } from './combat.js'; import { Party } from './party.js'; import { Select } from './select.js'; import { CAST } from './cast.js'; import { Growth } from './growth.js';
 
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 class Game {
@@ -134,5 +134,5 @@ class Game {
 }
 const showErr = m => { $('#err').textContent = m; $('#bStart').textContent = '시작할 수 없음'; };
 try {
-  const g = window.game = new Game(); if (Q.has('test')) { g.THREE = THREE; g.G = G; g.Town = Town; } g.load(f => $('#load i').style.width = f * 100 + '%').then(() => { g.toTitle(); $('#load').style.visibility = 'hidden'; $('#bStart').textContent = '싸우기'; for (const b of ['#bStory', '#bNew', '#bStart', '#bCoop', '#bTrain', '#bCrew', '#bChap']) $(b).disabled = false; g.manual = Q.has('manual'); g.ready = true; g.loop(); }).catch(e => { console.error(e); showErr('불러오지 못했습니다. ' + e.message); });
+  const g = window.game = new Game(); if (Q.has('test')) { g.THREE = THREE; g.Save = Save; g.G = G; g.Town = Town; } g.load(f => $('#load i').style.width = f * 100 + '%').then(() => { g.toTitle(); $('#load').style.visibility = 'hidden'; $('#bStart').textContent = '싸우기'; for (const b of ['#bStory', '#bNew', '#bStart', '#bCoop', '#bTrain', '#bCrew', '#bChap']) $(b).disabled = false; g.manual = Q.has('manual'); g.ready = true; g.loop(); }).catch(e => { console.error(e); showErr('불러오지 못했습니다. ' + e.message); });
 } catch (e) { console.error(e); showErr('이 기기에서는 3D 화면(WebGL)을 열 수 없습니다.'); }
