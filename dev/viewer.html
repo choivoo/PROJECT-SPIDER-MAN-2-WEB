@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0;background:#000;overflow:hidden"><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Gfx } from '/src/render/gfx.ts'; import { defineModels } from '/src/render/models.ts'; import { setEnv, env } from '/src/render/batch.ts';
+const q = new URLSearchParams(location.search); const ids = q.get('m').split(','); const cols = +(q.get('cols') || 3), cell = +(q.get('cell') || 5);
+const g = new Gfx(document.getElementById('c')); g.setQuality('high'); defineModels(g.models); setEnv({ rim: 0x33ccff, rimI: .8, band: 0x2299bb, bandI: .6 });
+const tints = [0xffa62b, 0xe23b4b, 0x2fa8c8, 0x7a5cff, 0x38b070, 0xd8dde2]; const rx = +(q.get('rx') || .5), ry = +(q.get('ry') || 0), rz = +(q.get('rz') || 0);
+const rows = Math.ceil(ids.length / cols); g.camera.position.set(0, 0, 50); g.camera.lookAt(0, 0, 0); g.camera.updateMatrixWorld();
+const hh = Math.max(rows * cell / 2, cols * cell / 2 / (innerWidth / innerHeight)); g.camera.fov = Math.atan(hh / 50) * 2 * 57.3; g.camera.updateProjectionMatrix(); env.uCam.value.copy(g.camera.position);
+g.models.begin(); ids.forEach((id, i) => { const o = new THREE.Object3D(); o.position.set((i % cols - (cols - 1) / 2) * cell, ((rows - 1) / 2 - Math.floor(i / cols)) * cell, 0); o.rotation.set(-rx, ry, rz); o.userData.model = id; g.models.addTree(o, { tint: new THREE.Color(tints[i % 6]) }); }); g.models.end();
+g.renderer.setClearColor(0x0a1018); g.render(); window.done = 1;
+</script></body>

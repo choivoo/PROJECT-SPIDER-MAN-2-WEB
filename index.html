@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>네오 1945: 이벤트 호라이즌</title>
+<meta name="description" content="네온 서울에서 블랙홀까지. 1945년의 전투기로 미래의 하늘을 돌파하는 2.5D 탄막 슈팅 게임. 모바일과 PC 브라우저에서 바로 플레이하세요." />
+<meta name="theme-color" content="#05070c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="네오 1945" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="네오 1945: 이벤트 호라이즌" />
+<meta property="og:description" content="네온 서울에서 블랙홀까지. 설치 없이 바로 즐기는 2.5D 탄막 슈팅." />
+<meta property="og:image" content="/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<style>html,body{margin:0;height:100%;background:#05070c;overflow:hidden}#boot{position:fixed;inset:0;display:grid;place-items:center;color:#ffb23e;font:14px/1.6 system-ui,sans-serif;letter-spacing:.08em;transition:opacity .5s}</style>
+</head>
+<body>
+<canvas id="game" aria-label="게임 화면"></canvas>
+<div id="ui"></div>
+<div id="boot" role="status">엔진 예열 중</div>
+<noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

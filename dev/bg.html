@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#000;overflow:hidden"><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { Gfx } from '/src/render/gfx.ts'; import { defineModels } from '/src/render/models.ts'; import { env } from '/src/render/batch.ts'; import { makeBackdrop } from '/src/render/backdrops.ts';
+const q = new URLSearchParams(location.search); const g = new Gfx(document.getElementById('c')); g.setQuality(q.get('q') || 'high'); defineModels(g.models);
+const b = makeBackdrop(q.get('id'), g); g.scene.add(b.group); const p = +(q.get('p') || .3), t = +(q.get('t') || 12);
+g.update(0.016, 0.016); env.uCam.value.copy(g.camera.position); b.update(.016, t, +(q.get('s') || t * 9), p); g.models.begin(); b.draw?.(g.models);
+const o = new THREE.Object3D(); o.position.set(0, -8, 0); o.userData.model = 's_p38'; g.models.addTree(o, { tint: new THREE.Color(0xffa62b) }); g.models.end();
+const t0 = performance.now(); g.render(r => b.pre?.(r)); g.renderer.getContext().finish(); console.log('ms', (performance.now() - t0) | 0, 'dist', g.dist.toFixed(1), 'top', g.viewTop.toFixed(1), 'bot', g.viewBottom.toFixed(1), 'calls', g.renderer.info.render.calls, 'tris', g.renderer.info.render.triangles); window.done = 1;
+</script></body>
