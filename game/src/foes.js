@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Golem, GM, G0, pick } from './golem.js';
 import { Rig, CH, clip, pose } from './rig.js';
 import { GOLD, RED, WHITE, VIOLET, CYAN } from './vfx.js';
+import { mistU } from './world.js';
 import { G, NOISE, clamp, damp, lerp, rand, wrap, grayable } from './util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), T = (t, s, e) => [t, s, e];
@@ -48,9 +49,9 @@ export const KINDS = {
 };
 const kits = {}; export function dollMat(ghost) {
   const u = { w: { value: 0 }, gh: { value: ghost ? 1 : 0 }, op: { value: 1 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .74, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 1.1, transparent: !!ghost });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uW: u.w, uGh: u.gh, uOp: u.op, uT: G.time }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vWp=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vWp;uniform float uW,uGh,uOp,uT;' + NOISE)
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uW: u.w, uGh: u.gh, uOp: u.op, uT: G.time, uM4: mistU.uM4, uFg: mistU.uFg }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;vWp=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO,vWp;uniform float uW,uGh,uOp,uT,uFg;uniform vec3 uM4;' + NOISE)
     .replace('#include <color_fragment>', '#include <color_fragment>\n float mtl=step(.30,diffuseColor.r)*step(diffuseColor.b*1.9,diffuseColor.r);float wv=fbm(vO.xy*13.+vO.z*11.);diffuseColor.rgb*=.62+.72*wv;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.78,.34,mtl);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mtl*.8;')
-    .replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=vec3(.42,.12,.16)*fr*.55*(1.-uGh)+vec3(1.,.30,.28)*uW;if(uGh>0.){float r=.5+.5*fbm(vWp.xy*2.5-uT*.6);outgoingLight=mix(outgoingLight,vec3(1.,.60,.30)*(.32+1.5*fr)*r,.72);diffuseColor.a=(.35+.65*fr)*uOp;}else{float ds=length(vWp-cameraPosition);outgoingLight=mix(outgoingLight,vec3(.16,.07,.10),clamp(1.-exp(-pow(max(ds-16.,0.)/92.,1.5)),0.,.9));if(uOp<1.&&vn(vWp.xy*16.+vWp.z*9.)>uOp)discard;}
+    .replace('#include <opaque_fragment>', `float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.6);outgoingLight+=vec3(.42,.12,.16)*fr*.55*(1.-uGh)+vec3(1.,.30,.28)*uW;if(uGh>0.){float r=.5+.5*fbm(vWp.xy*2.5-uT*.6);outgoingLight=mix(outgoingLight,vec3(1.,.60,.30)*(.32+1.5*fr)*r,.72);diffuseColor.a=(.35+.65*fr)*uOp;}else{float ds=length(vWp-cameraPosition);outgoingLight=mix(outgoingLight,uM4*1.45+.004,clamp(1.-exp(-pow(max(ds-16.,0.)/uFg,1.5)),0.,.9));if(uOp<1.&&vn(vWp.xy*16.+vWp.z*9.)>uOp)discard;}
     #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'doll'; grayable(m, .92); m.customProgramCacheKey = () => 'doll'; m.u = u; return m;
 }
 export class Doll extends Golem {
