@@ -19,7 +19,7 @@ export class Talk {
   pick(i) { if (this.opts[i]) { this.got = i; this.g.audio.play('ui'); } }
   sub(t, who) { const e = $('#sub'); if (this.subT === t) return; this.subT = t; e.replaceChildren(); if (t) { if (who) e.append(mk('b', '', who)); e.append(mk('span', '', t)); this.log.push([who || '—', t]); } }
   fade(v, sec = .6) { this.fadeTo = v; this.fadeK = sec > 0 ? 1 / sec : 1e4; if (sec <= 0) { this.fadeV = v; $('#fade').style.opacity = v; } }
-  area(t, s) { const e = $('#area'); e.firstElementChild.textContent = t; e.lastElementChild.textContent = s ?? ''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+  area(t, s) { $('#toast').classList.remove('on'); const e = $('#area'); e.firstElementChild.textContent = t; e.lastElementChild.textContent = s ?? ''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   quest(t, s) { this.put('q', t + s, () => { $('#quest').hidden = !t; $('#quest b').textContent = t; $('#quest span').textContent = s ?? ''; }); }
   tip(t) { this.put('tip', t, () => { $('#tip').hidden = !t; $('#tip').textContent = t; }); }
   prompt(t) { this.put('p', t, () => { $('#act').hidden = !t; $('#act span').textContent = t || ''; }); }

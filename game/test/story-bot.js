@@ -20,4 +20,4 @@ SB.step = () => {
   if (!mk) return; SB.go(mk); if (Math.hypot(mk.x - m.pos.x, mk.z - m.pos.z) < 3) { if (/비석/.test(document.querySelector('#quest span').textContent)) SB.act(/비석/); else SB.act(/기억의 종|내려간다/); }
 };
 SB.play = (n, r = 40) => { for (let k = 0; k < n; k++) { SB.step(); game.step(1 / r); if (game.story.ended) break; } const m = game.me; return { step: game.story.s.step, bells: game.story.s.bells.join(), t: Math.round(game.story.s.time), pos: m.pos.toArray().map(v => +v.toFixed(1)), hp: Math.round(m.hp), deaths: game.story.s.deaths, kills: game.story.s.kills, frags: game.story.s.frags.length, cut: game.cutting, q: document.querySelector('#quest').innerText.replace(/\n/g, ' / '), foes: game.foes.filter(f => !f.dead).map(f => f.o.kind ?? 'boss').join(), end: !!game.story.ended }; };
-SB.start = save => { localStorage.setItem('crimson.save', JSON.stringify(save)); game.story.begin(true); };
+SB.start = save => { if (game.mode !== 'title') game.toTitle(); localStorage.setItem('crimson.save', JSON.stringify(save)); game.story.begin(true); };
