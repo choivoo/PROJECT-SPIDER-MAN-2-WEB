@@ -1,6 +1,6 @@
 // Plays the built game in a headless browser.  node test/play.mjs [pc|touch|lose|coop|foes|story|mobile|perf|chapter|explore|combat|bosses1|bosses2|bosses3]...   no name = all, in parallel.  Needs `npm run build` first and Playwright's Chromium.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { spawn, execSync } from 'node:child_process';
-const here = path.dirname(new URL(import.meta.url).pathname), dist = path.join(here, '../dist'), names = process.argv.slice(2), ALL = ['pc', 'touch', 'lose', 'coop', 'coop2', 'world', 'wild', 'ch2', 'ch3', 'ch4', 'foes', 'story', 'mobile', 'perf', 'chapter', 'explore', 'combat', 'bosses1', 'bosses2', 'bosses3'];
+const here = path.dirname(new URL(import.meta.url).pathname), dist = path.join(here, '../dist'), names = process.argv.slice(2), ALL = ['pc', 'touch', 'lose', 'coop', 'coop2', 'everymove', 'world', 'wild', 'ch2', 'ch3', 'ch4', 'ch5', 'foes', 'story', 'mobile', 'perf', 'chapter', 'explore', 'combat', 'bosses1', 'bosses2', 'bosses3'];
 if (names.length !== 1) { const q = [...(names.length ? names : ALL)], r = [], go = async () => { for (let n; n = q.shift();) r.push(await new Promise(ok => spawn(process.execPath, [new URL(import.meta.url).pathname, n], { stdio: 'inherit' }).on('close', ok))); }; await Promise.all([go(), go(), go(), go()]); process.exit(r.some(Boolean) ? 1 : 0); } // four at a time
 const req = createRequire(import.meta.url), name = names[0]; let pw; try { pw = req('playwright'); } catch { pw = req(path.join(execSync('npm root -g').toString().trim(), 'playwright')); }
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
@@ -147,6 +147,12 @@ const S = {
     }
   },
   async lose() { const p = await open(); await p.click('#bStart'); let m; for (let i = 0; i < 90; i++) { await run(p, 120); m = await get(p, () => game.mode); if (m === 'end') break; } ok(m === 'end' && await get(p, () => game.me.dead), 'standing still loses', 't=' + await get(p, () => Math.round(game.time))); await run(p, 260); ok(await p.isVisible('#end') && await p.textContent('#eAgain') === '다시 싸우기', 'lose screen offers a retry'); await p.click('#eAgain'); await run(p, 200); ok(await get(p, () => game.me.hp === 10000 && !game.me.dead && game.mode === 'fight' && game.level === 1), 'retry restores everything'); ok(!p.errs.length, 'no page errors', p.errs.join(' | ')); },
+  // every clip of every one of the six is played from its first frame to its last, so that no effect calls something that is not there
+  async everymove() {
+    const p = await open(); await p.evaluate(() => game.duel('keeper').then(() => game.start('practice'))); await run(p, 60);
+    for (const w of ['chae', 'yurian', 'ria', 'kaela', 'theon', 'serein']) { const r = await p.evaluate(async w => { const g = game; const q = await g.party.load(w); g.party.own = ['chae', w]; g.party.ids = [w]; g.party.put(q); q.reset(); const bad = []; let n = 0; for (const k of Object.keys(q.M)) { q.dead = false; q.stop(); q.pos.set(0, 0, 0); g.boss.pos.set(0, 0, 3); g.boss.wait = 99; try { q.play(k); n++; for (let i = 0; i < Math.min(420, Math.ceil((q.clip?.len ?? 1) * 60) + 4); i++) g.step(1 / 60); } catch (e) { bad.push(k + ': ' + e.message); } } return { n, bad }; }, w); ok(!r.bad.length && r.n > 15, `${w}: all ${r.n} moves run`, r.bad.join(' | ')); }
+    ok(!p.errs.length, 'no page errors', p.errs.join(' | '));
+  },
   // the harder half of playing together: another enemy, a line that breaks, a wrong message, a proper goodbye
   async coop2() {
     const { PeerServer } = await import('peer'), port = 9100 + Math.floor(Math.random() * 800), ps = PeerServer({ host: '127.0.0.1', port, path: '/' }), q = '&pr=.3&peer=127.0.0.1:' + port, h = await open({}, q), g = await open({}, q), both = [h, g], sleep = ms => new Promise(r => setTimeout(r, ms)), go = async (n, k = 8) => { for (let i = 0; i < n; i++) { await Promise.all(both.map(p => run(p, k))); await sleep(12); } };
