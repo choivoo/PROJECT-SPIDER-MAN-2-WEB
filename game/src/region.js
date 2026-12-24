@@ -5,7 +5,7 @@ import { MIST, GRAY, mistU } from './world.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 let sd = 7; export const seed = n => { sd = n; }, R = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const f = sd / 2147483647; return b === undefined ? f * a : a + f * (b - a); }, pick = a => a[Math.floor(R(a.length))];
-export const MT = { plaster: 0, wood: 1, tile: 2, win: 3, gold: 4, stone: 5, lamp: 6, cloth: 7, leaf: 8, rust: 9, ground: 10, bark: 11, glow: 12, metal: 13, book: 14, grass: 15 };
+export const MT = { plaster: 0, wood: 1, tile: 2, win: 3, gold: 4, stone: 5, lamp: 6, cloth: 7, leaf: 8, rust: 9, ground: 10, bark: 11, glow: 12, metal: 13, book: 14, grass: 15, crown: 16 };
 export const RED_ = { plaster: [.50, .34, .33], plasterD: [.30, .17, .19], wood: [.105, .052, .055], woodR: [.26, .055, .065], tile: [.085, .070, .092], tileR: [.17, .045, .060], gold: [.80, .56, .24], stone: [.27, .23, .25], stoneD: [.15, .12, .14], lamp: [1, .20, .12], lampY: [1, .52, .22], cloth: [.42, .03, .06], clothD: [.07, .06, .08], leaf: [.55, .035, .06], rust: [.11, .105, .115] };
 export let C = RED_; export const palette = p => { C = p ? { ...RED_, ...p } : RED_; };
 
@@ -85,7 +85,7 @@ export const material = () => {
     s.uniforms.uGray = G.gray; s.uniforms.uT = G.time; Object.assign(s.uniforms, mistU);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float mt;attribute vec3 lt;varying float vMt;varying vec3 vLt,vWp,vNw;varying vec2 vU;uniform float uT;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vMt=mt;vLt=lt;vU=uv;vNw=normal;float ph=position.x*.7+position.z*.9;if(mt>6.5&&mt<7.5){transformed+=normal*sin(uT*1.6+ph+uv.y*3.)*.10*uv.y;}if(mt>7.5&&mt<8.5){transformed.x+=sin(uT*1.1+ph)*.05;transformed.y+=sin(uT*1.7+ph*2.)*.03;}if(mt>14.5){float sw=uv.y*uv.y;transformed.x+=(sin(uT*1.3+ph*2.)*.10+sin(uT*3.1+ph*5.)*.03)*sw;transformed.z+=cos(uT*1.1+ph*1.7)*.08*sw;}
+        vMt=mt;vLt=lt;vU=uv;vNw=normal;float ph=position.x*.7+position.z*.9;if(mt>6.5&&mt<7.5){transformed+=normal*sin(uT*1.6+ph+uv.y*3.)*.10*uv.y;}if(mt>7.5&&mt<8.5){transformed.x+=sin(uT*1.1+ph)*.05;transformed.y+=sin(uT*1.7+ph*2.)*.03;}if(mt>14.5&&mt<15.5){float sw=uv.y*uv.y;transformed.x+=(sin(uT*1.3+ph*2.)*.10+sin(uT*3.1+ph*5.)*.03)*sw;transformed.z+=cos(uT*1.1+ph*1.7)*.08*sw;}if(mt>15.5){transformed.x+=sin(uT*.8+ph*.3)*.07;transformed.y+=sin(uT*1.1+ph*.5)*.04;}
         vWp=(modelMatrix*vec4(transformed,1.)).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vMt;varying vec3 vLt,vWp,vNw;varying vec2 vU;uniform float uT;${GRAY}${NOISE}${MIST} float tR,tM;vec3 tE;vec2 tN;`)
       .replace('#include <color_fragment>', `
@@ -105,7 +105,8 @@ export const material = () => {
         else if(id==12){float f=.80+.20*sin(uT*1.7+vWp.x*2.1+vWp.z*1.7);float r=abs(dot(normalize(vNormal),normalize(vViewPosition)));tE=vColor*f*(.55+.9*r);col*=.25;tR=.4;}
         else if(id==13){vec2 q=vU/vec2(1.5,1.1),f=abs(fract(q)-.5);float aw=max(fwidth(q.x),fwidth(q.y));float sm=smoothstep(.485-aw,.495,max(f.x,f.y));vec2 rv=abs(f-.44);float rb=1.-smoothstep(.012,.02+aw,length(rv));float ru=smoothstep(.50,.78,fbm(vWp.xy*1.1+vWp.z*.9));col*=(.72+.5*gr1)*(1.-.55*sm)*(1.+.5*rb*fine)*(.88+.22*h21(floor(q)));col=mix(col,vec3(.20,.085,.045),ru*.75);tM=.72*(1.-ru);tR=mix(.42,.85,ru);}
         else if(id==14){vec2 q=vU*vec2(16.,2.4),i=floor(q),f=fract(q);float h=h21(i),hh=.62+.36*h21(i+7.);float bk=step(.06,f.x)*step(f.x,.94)*step(f.y,hh);vec3 bc=mix(mix(vec3(.30,.10,.07),vec3(.09,.17,.13),step(.35,h)),mix(vec3(.30,.22,.11),vec3(.10,.10,.20),step(.85,h)),step(.65,h));float ln=step(.5,abs(fract(f.y*5.)-.5)*2.)*step(.8,h21(i+3.));vec3 bb=bc*(.55+.7*f.x*(1.-f.x)*3.)+vec3(.35,.25,.08)*ln*.6;col=mix(col*.25,bb,mix(bk,.7,smoothstep(.25,.9,fwidth(q.x))));tR=.8;}
-        else if(id==15){float w=(1.-vU.y)*.5+.03;if(abs(vU.x-.5)>w*.9)discard;col*=(.35+.95*vU.y)*(.8+.5*gr1);tE=col*.05;}
+        else if(id==15){float bx=vU.x*4.,bh=.55+.45*h21(vec2(floor(bx),floor(vColor.g*997.)));if(abs(fract(bx)-.5)>(1.-vU.y/bh)*.46+.02||vU.y>bh)discard;col*=(.35+.95*vU.y)*(.8+.5*gr1);tE=col*.05;}
+        else if(id==16){float n1=vn(vWp.xz*2.3+vWp.y*1.9),n2=vn(vWp.zy*5.7+vWp.x*4.1),n3=vn(vWp.xy*11.+vWp.z*9.);float ed=abs(dot(normalize(vNormal),normalize(vViewPosition)));if(n2*.55+n3*.45<.52-ed*.75)discard;col*=(.30+.95*n1*n2+.55*n3*fine+.28*(1.-fine))*(.62+.55*clamp(vNw.y*.5+.5,0.,1.));tE=col*.10;tR=.95;}
         diffuseColor.rgb*=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=tR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=tM;')
       .replace('#include <normal_fragment_maps>', 'if(tN.x!=0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 tg=normalize(dx*uy.y-dy*ux.y+vec3(1e-5));normal=normalize(normal+tg*tN.x*sign(ux.x*uy.y-ux.y*uy.x+1e-9));}')

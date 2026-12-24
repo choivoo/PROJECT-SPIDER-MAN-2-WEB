@@ -52,6 +52,8 @@ export class Growth {
   item(id, r = 1, quiet) { const g = { n: (this.s.bag.next = (this.s.bag.next ?? 0) + 1), id, r, u: 0 }; this.gear.push(g); if (!quiet) this.g.story.note(gearName(g), 1); return g; }
   // something has fallen
   reward(b) { if (!this.s) return; const boss = b.kind && REWARD[b.kind], e = b.o?.elite, h = HOME[this.g.town.id] ?? 'red'; this.xp(boss ? 900 : e ? 260 : 24); this.give('dust', boss ? 20 : e ? 8 : 1 + (Math.random() < .5), true); if (!boss && Math.random() < (e ? 1 : .28)) this.give(h, e ? 4 : 1, true); if (boss) { this.give(h, 6, true); const first = !this.s.slain[b.kind]; this.s.slain[b.kind] = (this.s.slain[b.kind] ?? 0) + 1; this.give('core', first ? 2 : 1); if (first) this.item(...boss); } }
+  // thanks for a favour
+  favour(q) { const r = q.prize ?? {}; for (const k in r) if (MATS[k]) this.give(k, r[k]); if (r.item) this.item(r.item, r.r ?? 3); this.xp(r.xp ?? 300); this.g.audio.play('shard'); this.g.hud.toast(`${q.name}, 마침`); }
   // materials that come with the end of a chapter, once
   gift(ch) { const k = 'ch' + ch; if (this.s.got.includes(k)) return; this.s.got.push(k); this.give('dust', 20 + ch * 4, true); this.give('core', 1, true); this.item(Object.keys(SETS)[(ch - 1) % 6] + '_' + 'abc'[(ch - 1) % 3], Math.min(3, 1 + (ch >> 1)), true); }
   // ---- spending.  can: what is still missing, or null
