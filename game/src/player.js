@@ -1,6 +1,5 @@
 // The heroine: state machine, movement, combat rules, and the bigger composed effects her moves call.
 import * as THREE from 'three';
-import { VRMUtils } from '@pixiv/three-vrm';
 import { Rig, NCH, CH, mix, pose, sample } from './rig.js';
 import { M, STAND, READY, DEEP } from './moves.js';
 import { Umbrella, TIP } from './umbrella.js';
@@ -19,7 +18,7 @@ export class Player {
     if (this.rig.flip) vrm.scene.rotation.y = Math.PI;
     this.umb = new Umbrella(remote ? 0x7a48ff : 0xff2438); this.root.add(this.umb.g);
     this.cur = new Float32Array(READY); this.from = new Float32Array(READY); this.out = new Float32Array(NCH); this.blend = 1; this.blendT = 0; this.phase = 0; this.sp = 0;
-    this.look = new THREE.Vector3(); this.expr = {}; this.blink = 2; this.reset();
+    this.look = new THREE.Vector3(); this.reset();
   }
   reset() { this.maxHp = 10000; this.hp = 10000; this.gauge = 0; this.energy = this.g.mode === 'practice' ? 100 : 35; this.deep = 0; this.cdE = 0; this.stam = 100; this.clip = null; this.t = 0; this.buf = null; this.bufT = 0; this.inv = 0; this.perfect = 0; this.lastAtk = 9; this.next = null; this.held = 0; this.vis = 1; this.air = false; this.vy = 0; this.combo = 0; this.comboT = 0; this.afterPull = 0; this.dead = false; this.thrown = 0; this.pos.y = 0; this.vel.set(0, 0, 0); this.alt = 0; this.stats = { dmg: 0, parry: 0, dodge: 0, hits: 0, max: 0 }; }
   // ---- space helpers used by the moves
@@ -128,11 +127,9 @@ export class Player {
     this.rig.solve(o); this.root.position.copy(this.pos); this.root.rotation.y = this.yaw; this.root.visible = this.vis > 0;
     const w = this.rig.weapon; if (this.thrown) { const z = this.clip.thr[2], f = smooth(0, .12, this.t - this.clip.thr[0]) * (1 - smooth(-.10, 0, this.t - this.clip.thr[1])); u.g.position.lerpVectors(w.p, _v.set(0, 1.2 + .5 * f, z), f); u.g.quaternion.slerpQuaternions(w.q, _q.identity(), f); u.set(1.1, this.t * 34); u.heat.value = 2.4; }
     else { u.g.position.copy(w.p); u.g.quaternion.copy(w.q); u.set(o[CH.open[0]], o[CH.spin[0]] * D2R); const h = (this.clip && !this.clip.dash && !['hit', 'down', 'dead', 'land', 'jump', 'fall'].includes(this.name) ? 1 : 0) + (this.deep > 0 ? .55 : 0); u.heat.value = damp(u.heat.value, h, 10, dt); }
-    // face
-    const E = this.vrm.expressionManager; if (E) { this.blink -= dt; const b = this.blink < .14 ? Math.sin((.14 - Math.max(0, this.blink)) / .14 * Math.PI) : 0; if (this.blink < 0) this.blink = rand(2, 5.5); const n = this.name, f = { angry: this.clip && !['win', 'dead', 'land', 'jump', 'fall'].includes(n) ? .7 : 0, sad: n === 'dead' ? 1 : 0, relaxed: n === 'win' ? .8 : 0, aa: ['hit', 'down'].includes(n) && this.t < .3 ? .7 : this.clip?.ev && !this.clip.cine ? .22 : 0, blink: n === 'dead' && this.t > 1.2 ? 1 : b }; for (const k in f) { this.expr[k] = damp(this.expr[k] ?? 0, f[k], 16, dt); E.setValue(k, k === 'blink' ? f[k] : this.expr[k]); } }
   }
   // after the camera is known, once per rendered frame
-  late(dt) { this.vrm.update(this.g.lite && this.remote ? 0 : Math.min(dt, 1 / 30)); }
+  late(dt) { const T = this.gazeAt ?? (this.clip?.cine || this.dead ? null : this.g.target(this.pos)); this.vrm.look.update(dt, this, this.g.cam, this.g.world.sun, T ? _v.copy(T).setY(T.y + (this.gazeAt ? 0 : 1.5)) : null); this.vrm.update(this.g.lite && this.remote ? 0 : Math.min(dt, 1 / 30)); }
 
   // ---- composed effects
   ghost(d) { this.vis = 0; this.ghostT = d; setTimeout(() => this.vis = 1, d * 1000); }
@@ -151,4 +148,3 @@ export class Player {
   finale() { const f = this.g.vfx, p = this.at(0, .05, 1.0), k = 1.4 + (this.held ?? 0) * .22; this.boom(p, k); f.crack(p, 7.5, 5, this.col); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + rand(.2), r = rand(5, 9); f.bolt(p.clone().setY(.12), new THREE.Vector3(p.x + Math.sin(a) * r, .1, p.z + Math.cos(a) * r), 2.2, rand(.6, 1.1), this.col); if (i % 2) f.shard(p.clone().setY(.4), new THREE.Vector3(p.x + Math.sin(a) * 6, rand(1, 5), p.z + Math.cos(a) * 6), 1.2, .7, i % 4 === 1 ? WHITE : this.col, { ink: 1 }); } if (!this.remote) { this.g.post.flash(.55, 0xffd5d8); this.g.post.blur(.34); this.g.stop(.12); } this.kick(1); }
   parryFx() { const f = this.g.vfx, p = this.at(0, 1.1, .9); f.dome(this.at(0, .1, .2), 1.9, .8, this.col); f.slash(this, { r: 2.5, w: .34, a0: -150, a1: 150, rot: [0, 0, 62], c: [0, 1.1, .8], dur: .6, col: GOLD, ink: 0 }); f.flare(p, 7, .32, GOLD, .9); f.ring(p, 3, .45, GOLD, 'cam'); f.sparks(p, 60, 12, { c: [3, 1.7, .5], h: [3, 3, 2.2] }); this.g.world.burst(p, .9, 0xffc060); }
 }
-export async function cloneVRM(loader, buf) { const g = await loader.parseAsync(buf.slice(0), ''); const v = g.userData.vrm; VRMUtils.removeUnnecessaryVertices(g.scene); return v; }

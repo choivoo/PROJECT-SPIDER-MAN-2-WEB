@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { VRMLoaderPlugin } from '@pixiv/three-vrm';
 import { G, clamp, damp, lerp, rand, wrap } from './util.js';
-import { Post } from './post.js'; import { World } from './world.js'; import { VFX, WHITE, RED, GOLD } from './vfx.js'; import { Player } from './player.js'; import { Golem } from './golem.js'; import { CamCtl } from './camera.js'; import { Input } from './input.js'; import { Audio_ } from './audio.js'; import { Net } from './net.js'; import { Hud } from './hud.js';
+import { Look } from './hero.js'; import { Post } from './post.js'; import { World } from './world.js'; import { VFX, WHITE, RED, GOLD } from './vfx.js'; import { Player } from './player.js'; import { Golem } from './golem.js'; import { CamCtl } from './camera.js'; import { Input } from './input.js'; import { Audio_ } from './audio.js'; import { Net } from './net.js'; import { Hud } from './hud.js';
 
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 class Game {
@@ -23,8 +23,7 @@ class Game {
     this.me = new Player(this, await this.vrm(false)); this.boss = new Golem(this); this.setQ(this.q); onP(1);
   }
   async vrm(alt) {
-    const g = await this.loader.parseAsync(this.buf.slice(0), ''), v = g.userData.vrm; VRMUtils.removeUnnecessaryVertices(g.scene); v.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; for (const m of [].concat(o.material)) { if (alt && m.color) m.color.multiply(new THREE.Color(.80, .72, 1)); if (m.isMToonMaterial) m.giEqualizationFactor = .9; if (/Face_(Eye|Brow|High)/.test(m.name)) { const f = m.onBeforeCompile; m.onBeforeCompile = function (h, r) { f?.call(this, h, r); h.fragmentShader = h.fragmentShader.replace(/texture2D\( map, (\w+) \)/g, 'texture2D( map, $1, -1.6 )'); }; m.customProgramCacheKey = (k => function () { return k.call(this) + 'eye'; })(m.customProgramCacheKey); } /* crisper eyes at a distance */ } } });
-    v.scene.traverse(o => { if (o.isMesh && [].concat(o.material).every(m => m.transparent)) o.castShadow = false; }); return v;
+    const g = await this.loader.parseAsync(this.buf.slice(0), ''), L = new Look(g, alt); await L.ready; L.vrm.look = L; return L.vrm;
   }
   // ---- rules shared by players and the enemy
   players() { return this.mate ? [this.me, this.mate] : [this.me]; }
