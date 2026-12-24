@@ -3,6 +3,8 @@
 브라우저에서 바로 하는 3D 액션 게임입니다. PC와 휴대폰에서 같은 게임이 열리고, 두 사람이 함께 싸울 수 있습니다.
 주인공은 [`avatar/CrimsonLock.vrm`](../avatar/)입니다.
 
+바로 하기: https://crimson-lock.netlify.app
+
 ## 실행
 
 ```
