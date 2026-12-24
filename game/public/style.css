@@ -71,3 +71,4 @@ body:has(#nl-badge-frame) #talk{bottom:calc(72px + var(--sb))}
 @media (max-height:460px){#tBox{min-height:98px;padding:6px 18px 12px}#tText{min-height:3em;line-height:1.5}#tName{font-size:19px}#quest{top:calc(10px + var(--st));left:calc(14px + var(--sl));max-width:20vw}#quest b{font-size:16px}#quest span{font-size:12.5px}#tOpt{gap:6px;margin-bottom:6px}#st #tOpt button{min-height:44px;padding:8px 16px}#st #act{top:54%}#area{top:22%}body:has(#nl-badge-frame) #talk{bottom:66px}}
 @media (orientation:portrait){#quest{max-width:70vw;left:14px;top:calc(12px + var(--st))}#talk{width:calc(100vw - 16px)}#tBox{padding:8px 16px 18px}#tText{min-height:5em}.touch #tip{top:calc(176px + var(--st));max-width:90vw}#st #act{top:52%}#sub{bottom:16vh}#hud:not(.cut)~#st #sub{bottom:46vh}#tName{font-size:19px}#st #tTop button{padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){#talk.done #tNext{animation:none}}
+#tip{transition:opacity .6s}#tip.old{opacity:0}

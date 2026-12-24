@@ -21,7 +21,7 @@ export class Talk {
   fade(v, sec = .6) { this.fadeTo = v; this.fadeK = sec > 0 ? 1 / sec : 1e4; if (sec <= 0) { this.fadeV = v; $('#fade').style.opacity = v; } }
   area(t, s) { $('#toast').classList.remove('on'); const e = $('#area'); e.firstElementChild.textContent = t; e.lastElementChild.textContent = s ?? ''; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
   quest(t, s) { this.put('q', t + s, () => { $('#quest').hidden = !t; $('#quest b').textContent = t; $('#quest span').textContent = s ?? ''; }); }
-  tip(t) { this.put('tip', t, () => { $('#tip').hidden = !t; $('#tip').textContent = t; }); }
+  tip(t) { this.put('tip', t, () => { $('#tip').hidden = !t; $('#tip').textContent = t; $('#tip').classList.remove('old'); clearTimeout(this.tipT); if (t) this.tipT = setTimeout(() => $('#tip').classList.add('old'), 9000); }); }
   prompt(t) { this.put('p', t, () => { $('#act').hidden = !t; $('#act span').textContent = t || ''; }); }
   put(k, v, f) { this.c ??= {}; if (this.c[k] !== v) { this.c[k] = v; f(); } }
   place(p) { const v = _v.copy(p).project(this.g.cam), z = v.z > 1; return [(z ? -v.x : v.x) * .5 + .5, .5 - (z ? -v.y : v.y) * .5, z]; }
