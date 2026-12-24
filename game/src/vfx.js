@@ -29,6 +29,21 @@ const FS = {
   beam: `void main(){float u=vUv.y,v=abs(vUv.x*2.-1.);float o=smoothstep(0.,.08,t)*(1.-t);float w=mix(1.,.18,t);float d=v/w;if(d>1.)discard;float n=vn(vec2(v*5.+seed,u*9.-uT*8.));gl_FragColor=vec4((h*exp(-d*d*20.)*2.8+c*pow(1.-d,2.)*(1.+n))*o*smoothstep(1.,.35,u),0.);}`,
   warn: `void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float f=smoothstep(t-.02,t,r)*0.+step(r,t)*.16;float e=exp(-pow((r-.96)*45.,2.))+exp(-pow((r-t)*40.,2.))*.7;float o=smoothstep(0.,.1,t)*(1.-smoothstep(.93,1.,t));gl_FragColor=vec4((c*(f+e)+h*e*.35)*o,0.);}`,
 };
+// drawn seal on the ground or in the air.  gl: 0 lock, 1 clock, 2 leaves, 3 plain, 4 gear, 5 crystal, 6 waves
+FS.sigil = `uniform float gl;float ln(float d,float w){return exp(-d*d/(w*w));}
+  void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float a=atan(p.x,p.y),gr=1.-pow(1.-clamp(t*3.2,0.,1.),3.),o=smoothstep(0.,.06,t)*(1.-smoothstep(.78,1.,t));float dr=step(fract(a/6.28318+.5),gr*1.001);
+    float a1=a+uT*.5,a2=a-uT*.8;float s=0.;s+=ln(r-.94,.008)*dr+ln(r-.88,.004)*dr;float tk=abs(fract(a1/6.28318*60.)-.5);s+=step(.40,tk)*step(.88,r)*step(r,.94)*.7*dr;
+    float tr=abs(fract(a2/6.28318*12.)-.5)*2.;s+=ln(r-(.70+.10*tr),.006)*gr;s+=ln(r-.68,.005)*gr;float rn=step(.5,vn(vec2(floor(a1/6.28318*40.)*1.7,floor(r*28.))))*step(.77+.03,r)*step(r,.86);s+=rn*.55*gr;
+    vec2 q=p/max(gr,.01);float g=0.;
+    if(gl<.5){float k=length(q-vec2(0.,.12));g=ln(k-.17,.012)+ln(max(abs(q.x)-(.045+max(0.,-q.y)*.28),abs(q.y+.16)-.22),.012);vec2 h=vec2(abs(q.x),q.y+.02);g+=ln(length(vec2(q.x,1.2*q.y-abs(q.x)*.9+.04))-.47,.010);}
+    else if(gl<1.5){g=ln(r-.50,.007);for(int i=0;i<2;i++){float b=i==0?uT*1.6:uT*.18;vec2 d=vec2(sin(b),cos(b));float L=i==0?.44:.28;float u=clamp(dot(q,d),0.,L);g+=ln(length(q-d*u),.012);}g+=step(.44,abs(fract(a/6.28318*12.)-.5))*step(.42,r)*step(r,.50);}
+    else if(gl<2.5){float n=abs(sin(a*3.+uT*.3));g=ln(r-.18-.38*n,.014)+ln(r-.10-.20*abs(cos(a*3.)),.010);}
+    else if(gl<3.5){g=ln(r-.42,.006)+ln(r-.30,.005);}
+    else if(gl<4.5){float c=smoothstep(.3,.5,abs(fract(a1/6.28318*10.)-.5)*2.);g=ln(r-.42-.09*c,.010)+ln(r-.20,.010);}
+    else if(gl<5.5){float m=6.28318/6.;float b=mod(a+m*.5,m)-m*.5;g=ln(r*cos(b)-.42,.008)+ln(abs(r*sin(b)),.010)*step(r,.48);vec2 c=abs(q);g+=ln(c.x*1.6+c.y-.30,.010);}
+    else{for(int i=0;i<3;i++){float y=q.y+.22-float(i)*.2;g+=ln(y-.06*sin(q.x*11.+uT*3.+float(i)*2.),.010)*step(r,.55);}g+=ln(r-.56,.006);}
+    s+=g*1.1*step(r,.66);float gw=exp(-r*r*3.)*.10+ln(r-.9,.06)*.18;float fl=1.+.9*exp(-t*9.);
+    gl_FragColor=vec4((h*s*1.25*s+c*(s*1.5+gw*2.))*o*fl,k*o*(s*.3+.10*(1.-r)));}`;
 const DV = 'varying vec2 vUv;varying vec3 vN,vV;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}';
 
 function arcGeo(a0, a1, w, n = 56) { // unit outer radius in the XZ plane, angle 0 = forward, positive = to the left
@@ -40,7 +55,7 @@ export class VFX {
     this.scene = scene; this.cam = cam; this.live = []; this.pool = {}; this.geo = { quad: new THREE.PlaneGeometry(1, 1), line: new THREE.PlaneGeometry(1, 1).translate(.5, 0, 0), dome: new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), sphere: new THREE.SphereGeometry(1, 32, 20), beam: new THREE.PlaneGeometry(1, 1).translate(0, .5, 0) }; this.arcs = new Map(); this.g = new THREE.Group(); scene.add(this.g); this.density = 1;
     this.initParticles(1600);
   }
-  get(type) { const L = this.pool[type] ??= []; let m = L.pop(); if (!m) { m = new THREE.Mesh(this.geo.quad, new THREE.ShaderMaterial({ ...BLEND, vertexShader: type === 'dome' ? DV : V, fragmentShader: (type === 'dome' ? HEAD.replace('varying vec2 vUv;', 'varying vec2 vUv;') : HEAD) + FS[type], uniforms: { t: { value: 0 }, seed: { value: 0 }, k: { value: 1 }, uT: G.time, c: { value: new THREE.Vector3() }, h: { value: new THREE.Vector3() } } })); m.frustumCulled = false; m.type_ = type; m.renderOrder = type === 'crack' || type === 'warn' ? 2 : 20; this.g.add(m); } m.visible = true; m.quaternion.identity(); m.scale.set(1, 1, 1); m.position.set(0, 0, 0); return m; }
+  get(type) { const L = this.pool[type] ??= []; let m = L.pop(); if (!m) { m = new THREE.Mesh(this.geo.quad, new THREE.ShaderMaterial({ ...BLEND, vertexShader: type === 'dome' ? DV : V, fragmentShader: (type === 'dome' ? HEAD.replace('varying vec2 vUv;', 'varying vec2 vUv;') : HEAD) + FS[type], uniforms: { t: { value: 0 }, seed: { value: 0 }, k: { value: 1 }, uT: G.time, gl: { value: 0 }, c: { value: new THREE.Vector3() }, h: { value: new THREE.Vector3() } } })); m.frustumCulled = false; m.type_ = type; m.renderOrder = type === 'crack' || type === 'warn' ? 2 : 20; this.g.add(m); } m.visible = true; m.quaternion.identity(); m.scale.set(1, 1, 1); m.position.set(0, 0, 0); return m; }
   spawn(type, geo, dur, col = RED, extra = {}) { const m = this.get(type), u = m.material.uniforms; m.geometry = geo; u.t.value = 0; u.seed.value = rand(100); u.k.value = extra.ink ?? col.k; u.c.value.set(...col.c); u.h.value.set(...col.h); const I = extra.int ?? 1; u.c.value.multiplyScalar(I * .95); u.h.value.multiplyScalar(I * .72); const e = { m, t: 0, dur, ...extra }; this.live.push(e); return e; }
   // o: {r, w(0..1 thickness), a0, a1, rot:[pitch,yaw,roll], c:[x,y,z], dur, col}; root: Object3D-like {pos, yaw}
   slash(root, o) { const w = o.w ?? .34, key = [o.a0, o.a1, w].join(); let g = this.arcs.get(key); if (!g) this.arcs.set(key, g = arcGeo(o.a0, o.a1, w)); const e = this.spawn('slash', g, o.dur ?? .42, o.col, { int: o.int, ink: o.ink, grow: o.grow ?? .12 }); this.place(e.m, root, o.c, o.rot); e.s = o.r; e.m.scale.setScalar(o.r); return e; }
@@ -52,10 +67,12 @@ export class VFX {
   bolt(a, b, w = 1.2, dur = .35, col = RED, x) { return this.line('bolt', a, b, w, dur, col, x); }
   flare(p, s = 5, dur = .3, col = WHITE, int = 1) { const e = this.spawn('flare', this.geo.quad, dur, col, { int, bill: 1 }); e.m.position.copy(p); e.m.scale.set(s, s, 1); return e; }
   ring(p, s = 4, dur = .5, col = RED, tilt = null, x) { const e = this.spawn('ring', this.geo.quad, dur, col, x); e.m.position.copy(p); e.m.scale.set(s * 2, s * 2, 1); if (tilt === 'cam') e.bill = 1; else e.m.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2 + (tilt?.[0] ?? 0), tilt?.[1] ?? 0, 0)); return e; }
-  crack(p, s = 3, dur = 3, col = RED) { const e = this.spawn('crack', this.geo.quad, dur, col, { ink: 1 }); e.m.position.set(p.x, .012 + Math.random() * .008, p.z); e.m.rotation.set(-Math.PI / 2, 0, rand(6.28)); e.m.scale.set(s * 2, s * 2, 1); return e; }
-  warn(p, s, dur, col = GOLD) { const e = this.spawn('warn', this.geo.quad, dur, col); e.m.position.set(p.x, .03, p.z); e.m.rotation.x = -Math.PI / 2; e.m.scale.set(s * 2, s * 2, 1); return e; }
+  // a drawn seal.  dir: null lies on the ground, 'cam' faces the viewer, [pitch, yaw] stands in the air
+  sigil(p, s = 3, dur = 1.5, col = RED, gl = 0, dir = null) { const e = this.spawn('sigil', this.geo.quad, dur, col); e.m.material.uniforms.gl.value = gl; e.m.position.copy(p); if (!dir) { e.m.position.y += .035; e.m.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); } else if (dir === 'cam') e.bill = 1; else e.m.quaternion.setFromEuler(new THREE.Euler(dir[0], dir[1], 0, 'YXZ')); e.m.scale.set(s * 2, s * 2, 1); return e; }
+  crack(p, s = 3, dur = 3, col = RED) { const e = this.spawn('crack', this.geo.quad, dur, col, { ink: 1 }); e.m.position.set(p.x, Math.max(0, p.y - .06) + .012 + Math.random() * .008, p.z); e.m.rotation.set(-Math.PI / 2, 0, rand(6.28)); e.m.scale.set(s * 2, s * 2, 1); return e; }
+  warn(p, s, dur, col = GOLD) { const e = this.spawn('warn', this.geo.quad, dur, col); e.m.position.set(p.x, p.y + .03, p.z); e.m.rotation.x = -Math.PI / 2; e.m.scale.set(s * 2, s * 2, 1); return e; }
   saw(p, s, dur, col = RED, rx = -Math.PI / 2, ry = 0) { const e = this.spawn('saw', this.geo.quad, dur, col); e.m.position.copy(p); e.m.rotation.set(rx, ry, 0); e.m.scale.set(s * 2, s * 2, 1); return e; }
-  vortex(p, s, dur, col = RED) { const e = this.spawn('vortex', this.geo.quad, dur, col); e.m.position.set(p.x, .06, p.z); e.m.rotation.x = -Math.PI / 2; e.m.scale.set(s * 2, s * 2, 1); return e; }
+  vortex(p, s, dur, col = RED) { const e = this.spawn('vortex', this.geo.quad, dur, col); e.m.position.set(p.x, p.y + .06, p.z); e.m.rotation.x = -Math.PI / 2; e.m.scale.set(s * 2, s * 2, 1); return e; }
   dome(p, s, dur, col = RED, full) { const e = this.spawn('dome', full ? this.geo.sphere : this.geo.dome, dur, col); e.m.position.copy(p); e.m.scale.setScalar(s); e.s = s; e.grow = .15; return e; }
   beam(p, w, h, dur, col = RED) { const e = this.spawn('beam', this.geo.beam, dur, col, { cyl: 1 }); e.m.position.copy(p); e.m.scale.set(w, h, 1); return e; }
 

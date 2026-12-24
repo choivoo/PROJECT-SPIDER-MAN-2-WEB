@@ -1,6 +1,6 @@
 // Keyboard + mouse, touch (stick, look area, buttons) and gamepad, merged into one state.
 import { clamp } from './util.js';
-const KEYS = { KeyE: 'e', KeyR: 'r', Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'heavy', KeyJ: 'attack', KeyK: 'dash', Tab: 'lock', KeyF: 'act' };
+const KEYS = { KeyE: 'e', KeyR: 'r', Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyQ: 'heavy', KeyJ: 'attack', KeyK: 'dash', Tab: 'lock', KeyF: 'act', KeyC: 'guard', Digit1: 'p1', Digit2: 'p2', Digit3: 'p3' };
 export class Input {
   constructor(el) {
     this.el = el; this.keys = {}; this.down = {}; this.src = {}; this.pressed = {}; this.lx = 0; this.ly = 0; this.mx = 0; this.my = 0; this.zoom = 0; this.touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window && navigator.maxTouchPoints > 1 && innerWidth < 1100; this.stick = { x: 0, y: 0, id: null }; this.enabled = false; this.sens = 1; this.pad = {}; this.onMode = () => {};
@@ -27,7 +27,7 @@ export class Input {
   }
   poll(dt) {
     const k = this.keys; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } x += this.stick.x; y += this.stick.y;
-    const g = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p && p.connected && p.mapping === 'standard') : null; if (g && this.enabled) { const d = v => Math.abs(v) < .16 ? 0 : v; x += d(g.axes[0]); y -= d(g.axes[1]); this.lx += d(g.axes[2]) * dt * 3.1 * this.sens; this.ly += d(g.axes[3]) * dt * 2 * this.sens; [['attack', 2], ['heavy', 3], ['jump', 0], ['dash', 1], ['e', 5], ['e', 4], ['r', 7], ['lock', 11], ['dash', 6], ['act', 12]].forEach(([a, b], i) => { const v = g.buttons[b]?.pressed; if (v !== this.pad[i]) { this.pad[i] = v; this.set(a, 'g' + i, v); } }); }
+    const g = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p && p.connected && p.mapping === 'standard') : null; if (g && this.enabled) { const d = v => Math.abs(v) < .16 ? 0 : v; x += d(g.axes[0]); y -= d(g.axes[1]); this.lx += d(g.axes[2]) * dt * 3.1 * this.sens; this.ly += d(g.axes[3]) * dt * 2 * this.sens; [['attack', 2], ['heavy', 3], ['jump', 0], ['dash', 1], ['e', 5], ['guard', 4], ['r', 7], ['lock', 11], ['dash', 6], ['act', 12], ['p1', 14], ['p2', 13], ['p3', 15]].forEach(([a, b], i) => { const v = g.buttons[b]?.pressed; if (v !== this.pad[i]) { this.pad[i] = v; this.set(a, 'g' + i, v); } }); }
     this.mx = clamp(x, -1, 1); this.my = clamp(y, -1, 1); if (!this.enabled) this.mx = this.my = 0;
   }
   flush() { this.pressed = {}; this.lx = this.ly = 0; this.zoom = 0; }
