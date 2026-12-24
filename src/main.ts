@@ -64,7 +64,10 @@ class App {
   /** 자동 품질: 프레임이 지속적으로 느리면 한 단계 낮춘다 */
   private measure(ms: number) { if (save.opt.quality !== 'auto' || document.hidden || ms > 400) return; this.frames.push(ms); if (this.frames.length < 90) return; const s = [...this.frames].sort((a, b) => a - b)[60]; this.frames.length = 0; if (s > 24 && this.auto !== 'low') { this.auto = this.auto === 'high' ? 'mid' : 'low'; this.applyOpt(); } }
 }
+/** 무료 호스팅 배지(오른쪽 아래 고정)가 붙으면 버튼이 겹치지 않도록 그 높이만큼 비운다 */
+function watchBadge() { const f = () => { const e = document.getElementById('nl-badge-frame'); document.documentElement.style.setProperty('--bdg', e ? '58px' : '0px'); }; f(); new MutationObserver(f).observe(document.body, { childList: true }); }
 async function boot() {
+  watchBadge();
   const f = document.fonts; try { await Promise.race([Promise.all([f.load('40px "Saira Stencil One"', '1945PBHSC'), f.load('40px "Black Han Sans"', '네온 서울'), f.load('700 40px Galmuri11', '0123ABC'), f.load('12px Galmuri11', '출격')]), new Promise(r => setTimeout(r, 4000))]); } catch { /* 글꼴 없이 진행 */ }
   try { const a = new App(); if (import.meta.env.DEV || location.hash === '#debug') (window as unknown as { app: App }).app = a; } catch (e) { console.error(e); const b = document.getElementById('boot'); if (b) b.textContent = '이 브라우저에서는 WebGL2를 사용할 수 없어 게임을 시작하지 못했습니다. 최신 크롬, 사파리, 엣지에서 다시 열어 주세요.'; return; }
   if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

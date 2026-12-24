@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 const dist = new URL('../dist', import.meta.url).pathname;
 const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(dist).filter(f => !/(sw\.js|og\.jpg|\.map|LICENSE.*|_headers)$/.test(f)).sort();
-const hash = createHash('sha256'); for (const f of files) hash.update(f).update(readFileSync(f));
+const hash = createHash('sha256'); for (const f of files) hash.update(relative(dist, f)).update(readFileSync(f));
 const id = hash.digest('hex').slice(0, 12), urls = files.map(f => '/' + relative(dist, f).replace(/\\/g, '/')).map(u => (u === '/index.html' ? '/' : u));
 
 writeFileSync(join(dist, 'sw.js'), `const C = 'neo1945-${id}', F = ${JSON.stringify(urls)};
