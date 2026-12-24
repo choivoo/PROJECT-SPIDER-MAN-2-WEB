@@ -48,3 +48,5 @@ body:not(.touch) #skills .k:not(.sk){display:none}body:not(.touch) #stickZone,bo
 @media (orientation:portrait){#hud::before{content:"";position:absolute;inset:0 0 auto;height:190px;background:linear-gradient(rgba(8,4,6,.72),rgba(8,4,6,0))}}
 @media (prefers-reduced-motion:reduce){#toast.on{animation-duration:1.6s}#combo.hit b{animation:none}}
 @media (min-width:761px) and (min-height:461px){#title{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:26px}#title .how{display:grid;grid-template-columns:auto auto auto auto;justify-content:start;gap:3px 12px;max-width:min(620px,48vw);font-size:13px}#title .how b{text-align:left}#title .how span{padding-right:14px}}
+/* Netlify's free plan puts its badge (201x64) in the bottom right corner: the skill buttons move above it */
+body:has(#nl-badge-frame) #skills{margin-bottom:48px}
