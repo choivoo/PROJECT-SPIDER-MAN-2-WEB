@@ -1,17 +1,28 @@
 // 누리결 — 월드: 청크 스트리밍, 블록 편집, 흐르는 물, 레이캐스트
 import { CS, H, SEA, AREA, B, BLOCKS, KIND, OPAQUE, WATER0, WATERF, isWater, TRUNK_R } from './defs.js';
+// 모듈 워커가 막힌 환경(일부 샌드박스)에서는 소스를 받아 blob 으로 다시 만든다
+let workerURL = new URL('./worker.js', import.meta.url).href;
+export async function prepareWorker(seed) {
+  const probe = u => new Promise(r => { let w; const end = v => { w && w.terminate(); r(v); }; try { w = new Worker(u, { type: 'module' }); } catch { return end(false); } w.onerror = () => end(false); w.onmessage = () => end(true); w.postMessage({ type: 'seed', seed, spawn: 1 }); setTimeout(() => end(false), 15000); });
+  if (await probe(workerURL)) return true; const src = async (n, map = {}) => { let t = await (await fetch(new URL('./' + n, import.meta.url))).text(); for (const k in map) t = t.split(`'./${k}'`).join(`'${map[k]}'`); return URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); };
+  const defs = await src('defs.js'), gen = await src('gen.js', { 'defs.js': defs }); workerURL = await src('worker.js', { 'defs.js': defs, 'gen.js': gen }); if (!await probe(workerURL)) throw Error('이 브라우저에서는 지형을 만드는 작업자(Web Worker)를 쓸 수 없습니다.'); return false;
+}
 const K = (x, z) => (x + 32768) * 65536 + (z + 32768);
 export class World {
   constructor(R, seed, edits) {
     this.R = R; this.seed = seed; this.ch = new Map(); this.edits = edits || new Map(); this.genQ = new Set(); this.waterQ = new Map(); this.wt = 0; this.dirty = new Map(); this.jobs = new Map(); this.falls = new Map(); this.treeCb = new Map(); this.treeId = 1; this.view = R.q.view; this.far = [null, null]; this.lanterns = new Map(); this.edgesPending = new Set();
-    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)); this.ws = []; for (let i = 0; i < n; i++) { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => this.msg(w, e.data); w.onerror = e => console.error('worker', e.message, e.filename, e.lineno); w.postMessage({ type: 'seed', seed, spawn: i == 0 }); this.ws.push(w); }
-    this.spawnP = new Promise(r => this.spawnR = r);
+    this.spawnP = new Promise(r => this.spawnR = r); this.start(); }
+  start() {
+    const seed = this.seed, n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)); this.ws = []; for (let i = 0; i < n; i++) { const w = new Worker(workerURL, { type: 'module' }); w.busy = 0; w.onmessage = e => this.msg(w, e.data); w.onerror = e => console.error('worker', e.message, e.filename, e.lineno); w.postMessage({ type: 'seed', seed, spawn: i == 0 }); this.ws.push(w); }
+  }
+  reset() { // 편집을 모두 버리고 처음 상태로
+    for (const w of this.ws) w.terminate(); for (const k of [...this.ch.keys()]) this.R.delChunk(k); for (const m of [this.ch, this.edits, this.genQ, this.waterQ, this.falls, this.lanterns, this.edgesPending]) m.clear(); this.order = this.lc = null; this.farBusy = false; this.start();
   }
   post(m, tr) { const w = this.ws.reduce((a, b) => a.busy <= b.busy ? a : b); w.busy++; w.postMessage(m, tr || []); }
   msg(w, m) {
     if (m.type == 'spawn') return this.spawnR(m.p); w.busy--;
     if (m.type == 'gen') { this.genQ.delete(m.key); const c = { D: m.D, x: m.x, z: m.z, ver: 1, sent: 0, got: 0, key: m.key }; const e = this.edits.get(m.x + ',' + m.z); if (e) for (const i in e) c.D[i] = e[i]; this.ch.set(m.key, c); for (const i of m.springs) if (c.D[i] == WATER0) this.wake(m.x * 16 + i % 16, i / AREA | 0, m.z * 16 + (i % AREA >> 4)); }
-    else if (m.type == 'mesh') { const c = this.ch.get(m.key); if (!c) return; c.got = m.ver; c.pend = false; this.R.setChunk(m.key, c.x, c.z, m); if (m.lights.length) this.lanterns.set(m.key, m.lights.map(l => [l[0] + c.x * 16 + .5, l[1] + .5, l[2] + c.z * 16 + .5])); else this.lanterns.delete(m.key); }
+    else if (m.type == 'mesh') { const c = this.ch.get(m.key); if (!c) return; c.got = m.ver; c.pend = false; this.R.setChunk(m.key, c.x, c.z, m); if (m.lights.length) this.lanterns.set(m.key, Array.from({ length: m.lights.length / 3 }, (_, i) => [m.lights[i * 3] + c.x * 16 + .5, m.lights[i * 3 + 1] + .5, m.lights[i * 3 + 2] + c.z * 16 + .5])); else this.lanterns.delete(m.key); }
     else if (m.type == 'tree') { const f = this.treeCb.get(m.id); this.treeCb.delete(m.id); f && f({ W: this.R.mesh(m.W, 'G'), F: this.R.mesh(m.F, 'G') }); }
     else if (m.type == 'far') { this.R.setFar(m.level, m); this.farBusy = false; }
   }
