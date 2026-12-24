@@ -72,7 +72,7 @@ function surface(x, z, h, slope, m) {
   if (slope > 1.45 + n5 * .5) return n2(x / 90 + 20, z / 90) > .32 ? B.BASALT : h < 72 && n > -.25 ? B.MOSS : B.GRANITE;
   if (h > 92 + n * 12) return n5 > .1 ? B.GRASS : B.GRANITE;
   const f = forest(x, z); if (f > .55 + n5 * .25) return B.FOREST;
-  if (n2(x / 44 + 70, z / 44) > .56) return B.CLAY;
+  if (n2(x / 44 + 70, z / 44) > .66 && slope < 1) return B.CLAY;
   return B.GRASS;
 }
 

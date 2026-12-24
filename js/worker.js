@@ -70,7 +70,7 @@ function cubes(x0, x1, z0, z1, ymax) {
       const sub = isWater(nb) ? 1 : 0, flip = ca[0] + ca[2] < ca[1] + ca[3] ? 1 : 0; T.need(64); const q = T.u8;
       for (let i = 0; i < 4; i++) {
         const c = i + flip & 3, U = CR[c][0], V = CR[c][1]; let p = T.n; T.n += 16; const px = x - 16 + (n[0] > 0 ? 1 : 0) + (u[0] > 0 ? U : u[0] < 0 ? 1 - U : 0) + (v[0] > 0 ? V : v[0] < 0 ? 1 - V : 0), py = y + (n[1] > 0 ? 1 : 0) + (u[1] > 0 ? U : 0) + (v[1] > 0 ? V : 0), pz = z - 16 + (n[2] > 0 ? 1 : 0) + (u[2] > 0 ? U : u[2] < 0 ? 1 - U : 0) + (v[2] > 0 ? V : v[2] < 0 ? 1 - V : 0);
-        q[p] = px; q[p + 1] = py; q[p + 2] = pz; q[p + 3] = f | c << 3 | sub << 5 | TINT[b] << 6; q[p + 4] = lay; q[p + 5] = lay2; q[p + 6] = cb[c] * 255; q[p + 7] = edge; q[p + 8] = cs[c] * 17; q[p + 9] = cw[c] * 17; q[p + 10] = cc[c] * 17; q[p + 11] = ca[c] * 255; q[p + 12] = BLOCKS[b].grassy && f != 2 && f != 3 && o2 == 0 ? (b == B.FOREST ? 2 : 1) : 0; q[p + 13] = BLOCKS[b].emis ? 255 : b == B.CRYSTAL ? 128 : 0; q[p + 14] = b; q[p + 15] = 0;
+        q[p] = px; q[p + 1] = py; q[p + 2] = pz; q[p + 3] = f | c << 3 | sub << 5 | TINT[b] << 6; q[p + 4] = lay; q[p + 5] = lay2; q[p + 6] = cb[c] * 255; q[p + 7] = edge; q[p + 8] = cs[c] * 17; q[p + 9] = cw[c] * 17; q[p + 10] = cc[c] * 17; q[p + 11] = ca[c] * 255; q[p + 12] = BLOCKS[b].grassy && f != 2 && f != 3 && o2 == 0 ? (b == B.FOREST ? 2 : 1) + (BLOCKS[at(x + n[0], y - 1, z + n[2])]?.grassy ? 2 : 0) : 0; q[p + 13] = BLOCKS[b].emis ? 255 : b == B.CRYSTAL ? 128 : 0; q[p + 14] = b; q[p + 15] = 0;
       }
     }
   }

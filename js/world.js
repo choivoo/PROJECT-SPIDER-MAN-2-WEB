@@ -46,7 +46,9 @@ export class World {
         if (want != b) { this.set(x, y, z, want, false); this.wakeAll(x, y, z); if (!want) continue; b = want; }
       }
       const u = this.get(x, y - 1, z); if (open(u) || (isWater(u) && u != WATER0 && u != WATERF)) { this.set(x, y - 1, z, WATERF, false); this.wake(x, y - 1, z); if (b != WATER0) { this.fall(x, y - 1, z); continue; } } else if (isWater(u)) { if (b != WATER0) { this.fall(x, y, z); continue; } }
-      const n = lv(b) + 1; if (n > 7) continue; for (const [a, d] of N4) { const q = this.get(x + a, y, z + d); if (open(q) || (isWater(q) && q != WATER0 && q != WATERF && lv(q) > n)) { if (!this.chunkAt(x + a, z + d)) { this.edgesPending.add([x, y, z]); continue; } this.set(x + a, y, z + d, WATER0 + n, false); this.wake(x + a, y, z + d); } }
+      const n = lv(b) + 1; if (n > 7) continue; // 가까운 낭떠러지가 있으면 그쪽으로만 흐른다(물줄기가 모인다)
+      let bd = 9; const ds = N4.map(([a, d]) => { for (let k = 1; k < 5; k++) { const q = this.get(x + a * k, y, z + d * k); if (!open(q) && !(isWater(q) && q != WATER0)) return 9; const w = this.get(x + a * k, y - 1, z + d * k); if (open(w) || isWater(w)) { bd = Math.min(bd, k); return k; } } return 9; });
+      for (let i = 0; i < 4; i++) { if (bd < 9 && ds[i] > bd) continue; const [a, d] = N4[i], q = this.get(x + a, y, z + d); if (open(q) || (isWater(q) && q != WATER0 && q != WATERF && lv(q) > n)) { if (!this.chunkAt(x + a, z + d)) { this.edgesPending.add([x, y, z]); continue; } this.set(x + a, y, z + d, WATER0 + n, false); this.wake(x + a, y, z + d); } }
     }
     if (this.edgesPending.size > 0 && Math.random() < .05) { for (const p of this.edgesPending) this.wake(...p); this.edgesPending.clear(); }
   }
