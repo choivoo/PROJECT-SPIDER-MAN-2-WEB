@@ -5,7 +5,7 @@
 html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
 button,input,select{font:inherit;color:inherit}
-h1,h2,.su,#toast,.bn b,#combo{font-family:SongM,"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-weight:400}
+h1,h2,.su,#toast,.bn b,#combo,#area b,#tName,#quest b{font-family:SongM,"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-weight:400}
 .scr{position:fixed;inset:0;z-index:20}
 #title{display:flex;justify-content:space-between;align-items:flex-end;padding:clamp(20px,5vh,56px) calc(clamp(22px,5vw,80px) + var(--sr)) calc(clamp(20px,6vh,64px) + var(--sb)) calc(clamp(22px,5vw,80px) + var(--sl));background:linear-gradient(75deg,rgba(11,6,9,.86),rgba(11,6,9,.25) 46%,rgba(11,6,9,0) 62%)}
 h1{font-size:clamp(38px,7.4vw,104px);line-height:.98;letter-spacing:.01em;color:#fff4ef;text-shadow:0 0 42px rgba(255,40,64,.55)}
@@ -14,7 +14,7 @@ h1{font-size:clamp(38px,7.4vw,104px);line-height:.98;letter-spacing:.01em;color:
 .scr button{border:0;background:rgba(243,230,223,.10);padding:12px 22px;min-height:46px;border-radius:3px;cursor:pointer;transition:background .15s,color .15s}
 .scr button:hover{background:rgba(243,230,223,.2)}.scr button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .scr button:disabled{opacity:.5;cursor:default}
-#bStart,#mGo,#eAgain,#cHost{background:var(--red);color:#1a0408;font-weight:700}#bStart:hover,#mGo:hover,#eAgain:hover,#cHost:hover{background:#ff5f6e}
+#bStory,#mGo,#eAgain,#cHost{background:var(--red);color:#1a0408;font-weight:700}#bStory:hover,#mGo:hover,#eAgain:hover,#cHost:hover{background:#ff5f6e}
 #load{height:2px;margin-top:20px;width:min(340px,60vw);background:rgba(243,230,223,.14)}#load i{display:block;height:100%;width:0;background:var(--red)}
 #err{color:#ffb0b6;margin-top:12px;max-width:36em}
 .how{display:grid;grid-template-columns:auto auto;gap:5px 16px;font-size:13.5px;color:var(--dim);text-shadow:0 1px 6px #000}.how b{color:var(--bone);font-weight:600;text-align:right}
@@ -50,3 +50,24 @@ body:not(.touch) #skills .k:not(.sk){display:none}body:not(.touch) #stickZone,bo
 @media (min-width:761px) and (min-height:461px){#title{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:26px}#title .how{display:grid;grid-template-columns:auto auto auto auto;justify-content:start;gap:3px 12px;max-width:min(620px,48vw);font-size:13px}#title .how b{text-align:left}#title .how span{padding-right:14px}}
 /* Netlify's free plan puts its badge (201x64) in the bottom right corner: the skill buttons move above it */
 body:has(#nl-badge-frame) #skills{margin-bottom:48px}
+/* ---- story: subtitles, talk box, quest line, markers.  Everything sits above the game and lets touches through except its own buttons */
+#fade{position:fixed;inset:0;z-index:8;background:#050204;opacity:0;pointer-events:none}
+#st{position:fixed;inset:0;z-index:11;pointer-events:none}#st button{pointer-events:auto;cursor:pointer;border:0;border-radius:3px;background:rgba(14,7,10,.72);color:var(--bone);min-height:40px;padding:8px 14px}#st button:hover{background:rgba(90,20,32,.85)}#st button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#hud>*{transition:opacity .2s}#hud.cut>*{opacity:0;pointer-events:none}#hud.cut #skills *,#hud.cut #stickZone{pointer-events:none}
+#fbars div{position:absolute;left:0;top:0;width:74px;height:5px;background:rgba(10,5,8,.7);display:none;opacity:.75}#fbars div.t{opacity:1;height:7px;width:92px}#fbars i{display:block;height:100%;background:linear-gradient(90deg,#c92a3d,#ff6a72);transform-origin:0 50%}
+#mark{position:absolute;left:0;top:0;text-align:center;font-size:13px;font-weight:600;text-shadow:0 0 5px #000,0 0 5px #000;font-variant-numeric:tabular-nums}#mark i{display:block;width:13px;height:13px;margin:0 auto 5px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 12px rgba(220,182,115,.9)}
+#quest{position:absolute;left:calc(22px + var(--sl));top:calc(18px + var(--st));max-width:min(300px,40vw);text-shadow:0 1px 6px #000,0 0 3px #000}#quest b{display:block;font-size:clamp(17px,1.7vw,21px);line-height:1.3;color:#fff2ec}#quest span{display:block;font-size:14px;color:#e2c9c3}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sb));max-width:min(620px,88vw);width:max-content;padding:9px 18px;background:rgba(14,7,10,.74);border-radius:3px;text-align:center;font-size:14.5px;text-wrap:balance}
+#st #act{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 18px 8px 10px;white-space:nowrap;background:rgba(14,7,10,.82)}#act kbd{font:700 14px/1 system-ui,sans-serif;background:var(--bone);color:var(--ink);border-radius:3px;padding:7px 10px}
+#area{position:absolute;left:0;right:0;top:30%;text-align:center;opacity:0;text-shadow:0 0 30px rgba(255,30,60,.8),0 2px 12px #000}#area b{display:block;font-size:clamp(30px,4.8vw,60px);line-height:1.15;color:#fff4ef}#area span{font-size:clamp(15px,1.6vw,20px);color:#f0d6cf}#area.on{animation:ar 4.2s ease-out}@keyframes ar{0%{opacity:0;transform:translateY(8px)}16%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
+#sub{position:absolute;left:0;right:0;bottom:calc(11vh + 6px + var(--sb));padding:0 6vw;text-align:center;font-size:clamp(16px,1.75vw,21px);line-height:1.5;text-shadow:0 0 5px #000,0 1px 3px #000,0 0 12px #000;text-wrap:balance}#sub b{color:var(--gold);font-weight:600;margin-right:.7em}#hud:not(.cut)~#st #sub{bottom:calc(158px + var(--sb))}
+#cut{position:absolute;right:calc(16px + var(--sr));top:calc(9vh + 12px)}
+#talk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3vh + var(--sb));width:min(860px,94vw);pointer-events:auto}#tBox{position:relative;background:linear-gradient(rgba(16,8,11,.86),rgba(16,8,11,.95));padding:12px 26px 22px;border-radius:4px;min-height:132px}#tTop{display:flex;justify-content:space-between;align-items:center;gap:12px}#tName{font-size:22px;color:var(--red);font-weight:400}#tTop span{display:flex;gap:6px}#st #tTop button{font-size:13px;min-height:40px;padding:6px 12px;background:rgba(243,230,223,.08);color:var(--dim)}#st #tTop button.on{background:var(--red);color:#1a0408;font-weight:700}
+#tText{font-size:clamp(16.5px,1.5vw,19px);line-height:1.65;min-height:3.3em;margin-top:4px;text-wrap:pretty}#tNext{position:absolute;right:22px;bottom:14px;width:9px;height:9px;background:var(--gold);transform:rotate(45deg);opacity:0}#talk.done #tNext{opacity:1;animation:nx 1s infinite alternate ease-in-out}@keyframes nx{to{transform:translateY(4px) rotate(45deg)}}
+#tOpt{display:flex;flex-direction:column;gap:8px;align-items:flex-end;margin-bottom:12px}#st #tOpt button{min-width:min(400px,80vw);min-height:48px;text-align:left;padding:10px 20px;background:rgba(20,10,14,.93);font-size:16px}#st #tOpt button:hover,#st #tOpt button:focus{background:var(--red);color:#1a0408}
+#logL{max-height:56vh;overflow:auto;touch-action:pan-y;padding-right:8px}#log .box{width:min(640px,100%)}#logL p{margin:0 0 10px;color:var(--bone)}#logL b{display:block;color:var(--red);font-size:13px;font-weight:600}#log,#log *{touch-action:pan-y}
+.touch #act kbd{display:none}.touch #st #act,.touch #act{padding-left:18px}.touch #tip{bottom:auto;top:calc(76px + var(--st));max-width:min(480px,60vw);font-size:13.5px}
+body:has(#nl-badge-frame) #talk{bottom:calc(72px + var(--sb))}
+@media (max-height:460px){#tBox{min-height:98px;padding:6px 18px 12px}#tText{min-height:3em;line-height:1.5}#tName{font-size:19px}#quest{top:calc(10px + var(--st));left:calc(14px + var(--sl));max-width:20vw}#quest b{font-size:16px}#quest span{font-size:12.5px}#tOpt{gap:6px;margin-bottom:6px}#st #tOpt button{min-height:44px;padding:8px 16px}#st #act{top:54%}#area{top:22%}body:has(#nl-badge-frame) #talk{bottom:66px}}
+@media (orientation:portrait){#quest{max-width:70vw;left:14px;top:calc(12px + var(--st))}#talk{width:calc(100vw - 16px)}#tBox{padding:8px 16px 18px}#tText{min-height:5em}.touch #tip{top:calc(176px + var(--st));max-width:90vw}#st #act{top:52%}#sub{bottom:16vh}#hud:not(.cut)~#st #sub{bottom:46vh}#tName{font-size:19px}#st #tTop button{padding:6px 10px}}
+@media (prefers-reduced-motion:reduce){#talk.done #tNext{animation:none}}

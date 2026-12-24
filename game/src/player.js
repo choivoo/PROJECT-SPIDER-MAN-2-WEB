@@ -20,7 +20,7 @@ export class Player {
     this.cur = new Float32Array(READY); this.from = new Float32Array(READY); this.out = new Float32Array(NCH); this.blend = 1; this.blendT = 0; this.phase = 0; this.sp = 0;
     this.look = new THREE.Vector3(); this.reset();
   }
-  reset() { this.maxHp = 10000; this.hp = 10000; this.gauge = 0; this.energy = this.g.mode === 'practice' ? 100 : 35; this.deep = 0; this.cdE = 0; this.stam = 100; this.clip = null; this.t = 0; this.buf = null; this.bufT = 0; this.inv = 0; this.perfect = 0; this.lastAtk = 9; this.next = null; this.held = 0; this.vis = 1; this.air = false; this.vy = 0; this.combo = 0; this.comboT = 0; this.afterPull = 0; this.dead = false; this.thrown = 0; this.pos.y = 0; this.vel.set(0, 0, 0); this.alt = 0; this.stats = { dmg: 0, parry: 0, dodge: 0, hits: 0, max: 0 }; }
+  reset() { this.maxHp = 10000; this.hp = 10000; this.gauge = 0; this.energy = this.g.mode === 'practice' ? 100 : 35; this.deep = 0; this.cdE = 0; this.stam = 100; this.clip = null; this.t = 0; this.buf = null; this.bufT = 0; this.inv = 0; this.perfect = 0; this.lastAtk = 9; this.next = null; this.held = 0; this.vis = 1; this.air = false; this.vy = 0; this.combo = 0; this.comboT = 0; this.afterPull = 0; this.dead = false; this.thrown = 0; this.pos.y = 0; this.floor = 0; this.want = null; this.wantM = 0; this.sp = 0; this.gazeAt = null; this.vel.set(0, 0, 0); this.alt = 0; this.stats = { dmg: 0, parry: 0, dodge: 0, hits: 0, max: 0 }; }
   // ---- space helpers used by the moves
   at(x, y, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return new THREE.Vector3(this.pos.x + x * c + z * s, this.pos.y + y, this.pos.z - x * s + z * c); }
   dir(x, y, z) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); return new THREE.Vector3(x * c + z * s, y, -x * s + z * c); }
@@ -52,10 +52,10 @@ export class Player {
     if (b === 'e' && !this.air && (free || (c && !c.invul && !c.cine && t > .1))) {
       if (this.deep > 0 && this.gauge >= 100) { this.gauge = 0; return act('pull'); }
       if (this.cdE <= 0) { this.cdE = 7; return act('e'); } }
-    if (b === 'jump' && !this.air && free) { this.vy = 9.2; this.air = true; if (a !== null) this.yaw = a; return act('jump'); }
+    if (b === 'jump' && (!this.air || this.name === 'fall' && this.g.t - (this.edgeT ?? -9) < .16) && (free || this.air)) { this.edgeT = -9; this.vy = 9.2; this.air = true; if (a !== null) this.yaw = a; return act('jump'); }
     if (b === 'heavy' && free && !this.air) return act(this.deep > 0 ? (this.afterPull > 0 ? 'engraveIn' : 'whirl') : 'heavy');
     if (b === 'attack') {
-      if (this.air) { if (this.name !== 'plunge' && this.pos.y > .5) { this.vy = -22; act('plunge'); } return; }
+      if (this.air) { if (this.name !== 'plunge' && this.pos.y - this.floor > .5) { this.vy = -22; act('plunge'); } return; }
       if (this.deep > 0 && this.afterPull > 0 && this.name === 'pull' && t > 1.2) return act('engraveIn');
       if (this.perfect > 0 && c?.dash && t > .06) { this.perfect = 0; return act('counter'); }
       if (c?.dash && t > .10) return act('dashAtk'); if (!free) return;
@@ -74,7 +74,7 @@ export class Player {
     if (c?.invul) return 'inv'; if (this.inv > 0) { if (c?.dash && !this.perfect) { this.perfect = 1.1; this.stats.dodge++; this.g.onPerfect(this); } return 'dodge'; }
     const red = this.deep > 0 ? .75 : 1; dmg = Math.round(dmg * red); this.hp = Math.max(0, this.hp - dmg); this.g.onHurt(this, dmg); this.combo = 0;
     if (this.hp <= 0) { this.dead = true; this.deep = 0; this.air = false; this.play('dead'); this.g.onDead(this); return 'dead'; }
-    if (!c?.hyper || kind === 'big') { this.yaw = Math.atan2(from.x - this.pos.x, from.z - this.pos.z); this.air = false; this.pos.y = 0; this.play(kind === 'big' ? 'down' : 'hit'); if (kind === 'big') this.inv = 1.6; else this.inv = .5; } return 'hit';
+    if (!c?.hyper || kind === 'big') { this.yaw = Math.atan2(from.x - this.pos.x, from.z - this.pos.z); this.air = false; this.pos.y = this.floor; this.play(kind === 'big' ? 'down' : 'hit'); if (kind === 'big') this.inv = 1.6; else this.inv = .5; } return 'hit';
   }
   update(dt) {
     const g = this.g, c = this.clip; this.lastAtk += dt; this.cdE = Math.max(0, this.cdE - dt); this.inv = Math.max(0, this.inv - dt); this.perfect = Math.max(0, this.perfect - dt); this.afterPull = Math.max(0, this.afterPull - dt); this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
@@ -98,8 +98,8 @@ export class Player {
     if (!this.remote) {
       const walk = !this.clip || (this.air && this.name !== 'plunge') || this.name === 'land'; let tv = 0; if (walk && this.want !== null && this.want !== undefined && !this.dead) { tv = (this.sprint ? SPRINT : RUN) * smooth(.1, .8, this.wantM); const dy = wrap(this.want - this.yaw); this.yaw += dy * (1 - Math.exp(-dt * (this.air ? 4 : 13))); if (this.name === 'land' && this.t > .06) this.stop(); }
       this.sp = damp(this.sp, tv, tv > this.sp ? 9 : 14, dt); if (walk) { this.pos.x += S(this.yaw) * this.sp * dt; this.pos.z += K(this.yaw) * this.sp * dt; } else this.sp *= Math.exp(-dt * 6);
-      if (this.air) { this.vy -= GRAV * dt * (this.name === 'plunge' ? 1.6 : 1); this.pos.y += this.vy * dt; if (this.name === 'jump' && this.vy < 0) this.play('fall', { fade: .2 }); if (this.pos.y <= 0) { this.pos.y = 0; this.air = false; if (this.name === 'plunge') this.begin('plungeEnd'); else this.play('land', { fade: .05 }); g.audio.play('step', this.pos); } }
-      const r = Math.hypot(this.pos.x, this.pos.z), R = g.world.R - .6; if (r > R) { this.pos.x *= R / r; this.pos.z *= R / r; }
+      if (this.air) { this.vy -= GRAV * dt * (this.name === 'plunge' ? 1.6 : 1); this.pos.y += this.vy * dt; if (this.name === 'jump' && this.vy < 0) this.play('fall', { fade: .2 }); if (this.vy <= 0 && this.pos.y <= this.floor) { this.pos.y = this.floor; this.air = false; if (this.name === 'plunge') this.begin('plungeEnd'); else this.play('land', { fade: .05 }); g.audio.play('step', this.pos); } }
+      const fl = g.confine(this.pos, .32, .6); if (!this.air && this.pos.y > fl + .5 && !this.clip?.lifted && !this.dead) { this.air = true; this.vy = 0; this.edgeT = this.g.t; this.floor = fl; if (!this.clip || !this.clip.hyper) this.play('fall', { fade: .15 }); } else { this.floor = fl; if (!this.air) this.pos.y = Math.abs(fl - this.pos.y) < .02 ? fl : damp(this.pos.y, fl, 18, dt); }
     }
     if (!P) { P = this.loco(dt); }
     // cross-fade

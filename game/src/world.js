@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { G, NOISE, rand } from './util.js';
 
-const MIST = 'vec3 mistCol(vec3 d){float a=atan(d.x,d.z);return mix(vec3(.36,.14,.22),vec3(.84,.50,.66),.5+.5*sin(a*2.+.6))*(.8+.25*sin(a*5.));}';
-const GRAY = 'uniform float uGray;vec3 gr(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.5,.2)))*.85,uGray);}';
+export const MIST = 'vec3 mistCol(vec3 d){float a=atan(d.x,d.z);return mix(vec3(.36,.14,.22),vec3(.84,.50,.66),.5+.5*sin(a*2.+.6))*(.8+.25*sin(a*5.));}';
+export const GRAY = 'uniform float uGray;vec3 gr(vec3 c){return mix(c,vec3(dot(c,vec3(.3,.5,.2)))*.85,uGray);}';
 
 export class World {
   constructor(scene, renderer) {
@@ -113,7 +113,7 @@ export class World {
   }
   burst(p, k = 1, c = 0xff3040) { if (k > this.flashK) { this.flashK = k; this.flash.color.set(c); this.flash.position.copy(p); this.flash.position.y = Math.max(.8, p.y); } }
   update(dt, focus, cam) {
-    this.flashK *= Math.exp(-dt * 9); this.flash.intensity = this.flashK * 60; this.bar.material.uniforms.p.value.copy(focus); this.motes.material.uniforms.uC.value.copy(focus); this.sky.position.set(cam.position.x * .9, 0, cam.position.z * .9);
+    this.flashK *= Math.exp(-dt * 9); this.flash.intensity = this.flashK * 60; this.bar.material.uniforms.p.value.copy(focus); this.motes.material.uniforms.uC.value.copy(focus); this.sky.position.set(cam.position.x * .9, 0, cam.position.z * .9); if (this.town) this.floor.position.set(Math.round(cam.position.x / 50) * 50 + 17, 0, Math.round(cam.position.z / 50) * 50 + 17); else this.floor.position.set(0, 0, 0);
     this.sun.position.set(focus.x + 6, 14, focus.z - 7); this.sun.target.position.copy(focus).setY(.5);
   }
 }

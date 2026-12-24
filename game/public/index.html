@@ -21,9 +21,18 @@
   <div id="stickZone"><div id="stick"><i></i></div></div>
   <button id="pause" aria-label="일시정지"><i></i><i></i></button>
 </div>
-<div id="bars"><i></i><i></i></div>
+<div id="fade"></div><div id="bars"><i></i><i></i></div>
+<div id="st">
+  <div id="fbars"></div><div id="mark" hidden><i></i><span></span></div>
+  <div id="quest" hidden><b></b><span></span></div><div id="tip" role="status" hidden></div>
+  <button id="act" hidden><kbd>F</kbd><span></span></button>
+  <div id="area"><b></b><span></span></div><div id="sub" role="status"></div>
+  <div id="cut" hidden><button id="cSkip">장면 건너뛰기</button></div>
+  <div id="talk" hidden><div id="tOpt"></div><div id="tBox"><div id="tTop"><b id="tName"></b><span><button id="tAuto" aria-pressed="false">자동</button><button id="tLog">기록</button><button id="tSkip">건너뛰기</button></span></div><p id="tText"></p><i id="tNext"></i></div></div>
+</div>
+<section id="log" class="scr mid" hidden><div class="box"><h2>지난 대화</h2><div id="logL"></div><div class="row"><button id="lClose">닫기</button></div></div></section>
 <section id="title" class="scr"><div class="tt"><p class="su">심홍의 자물쇠</p><h1>CRIMSON LOCK</h1>
-  <div class="go"><button id="bStart" disabled>불러오는 중</button><button id="bCoop" disabled>같이 하기</button><button id="bTrain" disabled>연습</button></div><div id="load"><i></i></div><p id="err" role="alert"></p></div>
+  <div class="go"><button id="bStory" disabled>이야기 시작</button><button id="bNew" disabled hidden>처음부터</button><button id="bStart" disabled>불러오는 중</button><button id="bCoop" disabled>같이 하기</button><button id="bTrain" disabled>연습</button></div><div id="load"><i></i></div><p id="err" role="alert"></p></div>
   <div class="how" id="how"></div></section>
 <section id="coop" class="scr mid" hidden><div class="box"><h2>같이 하기</h2><p>한 명이 방을 만들고, 다른 한 명이 숫자 다섯 자리를 입력하면 PC와 휴대폰에서 함께 싸울 수 있습니다.</p><div class="row"><button id="cHost">방 만들기</button><b id="cCode"></b></div><div class="row"><input id="cIn" inputmode="numeric" maxlength="5" placeholder="방 번호" aria-label="방 번호"><button id="cJoin">들어가기</button></div><p id="cMsg" role="status"></p><button class="txt" id="cBack">돌아가기</button></div></section>
 <section id="menu" class="scr mid" hidden><div class="box"><h2>일시정지</h2><label>효과음<input type="range" id="oV" min="0" max="1" step=".05"></label><label>음악<input type="range" id="oM" min="0" max="1" step=".05"></label><label>시점 감도<input type="range" id="oS" min=".3" max="2.2" step=".1"></label><label>화질<select id="oQ"><option value="auto">자동</option><option value="0">낮음</option><option value="1">보통</option><option value="2">높음</option></select></label><div class="how"></div><div class="row"><button id="mGo">계속하기</button><button id="mQuit">처음 화면</button></div></div></section>
