@@ -1,13 +1,16 @@
 // Region D, 하늘의 가장자리: a town of terraces hung above the clouds, the white rooms inside a locked memory, and the place where the line between sky and ground was tied.
 import * as THREE from 'three';
 import { Region, MT, C, R, V, TAU } from './region.js';
-import { arch, book, gear, lerp, pillar, rock, shelf, slab, tree, vn, water } from './nature.js';
+import { arch, book, gear, lerp, pillar, rock, shelf, slab, tree, vn } from './nature.js'; import { G, NOISE } from './util.js'; import { GRAY, MIST, mistU } from './world.js';
 const PI = Math.PI;
 // terraces [x, z, radius, height] and the ways between them: [from, to]
 export const DISC = { land: [0, -150, 16, 0], court: [0, -98, 24, 2], files: [-66, -98, 19, 4], scales: [66, -98, 19, 4], dawn: [0, -32, 27, 6], glass: [-70, -32, 19, 9], bells: [70, -32, 19, 9], gate: [0, 30, 18, 10], bench: [0, 94, 31, 13], stair: [0, 150, 15, 18],
   m0: [400, -170, 13, 0], m1: [400, -120, 20, 0], m2: [340, -120, 16, 0], m3: [460, -120, 16, 0], m4: [400, -62, 20, 0], m5: [400, 4, 28, 0], k0: [800, -68, 14, 0], k1: [800, 0, 32, 2] };
 const WAYS = [['land', 'court'], ['court', 'files'], ['court', 'scales'], ['court', 'dawn'], ['dawn', 'glass'], ['dawn', 'bells'], ['dawn', 'gate'], ['gate', 'bench'], ['bench', 'stair'], ['m0', 'm1'], ['m1', 'm2'], ['m1', 'm3'], ['m1', 'm4'], ['m4', 'm5'], ['k0', 'k1']], W = 3.2;
 const BR = WAYS.map(([p, q]) => { const a = DISC[p], b = DISC[q], ns = a[0] === b[0], s = Math.sign(ns ? b[1] - a[1] : b[0] - a[0]), i = ns ? 1 : 0; return { ns, x: a[0], z: a[1], s, u0: a[i] + s * (a[2] - .8), u1: b[i] - s * (b[2] - .8), y0: a[3], y1: b[3], mid: [(a[0] + b[0]) / 2 + (ns ? 0 : s * (a[2] - b[2]) / 2), (a[1] + b[1]) / 2 + (ns ? s * (a[2] - b[2]) / 2 : 0)] }; });
+// a slow sea of cloud far below: heaped noise lit from one side, fading into the mist at the edge
+const clouds = () => { const m = new THREE.ShaderMaterial({ uniforms: { uT: G.time, uGray: G.gray, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, ...mistU }, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader: `varying vec3 w;uniform float uT;uniform vec3 a,b;${GRAY}${NOISE}${MIST}float h(vec2 p){return vn(p)*.55+vn(p*2.1+3.)*.28+vn(p*4.3-uT*.03)*.17;}void main(){vec3 v=w-cameraPosition;float d=length(v);v/=d;vec2 p=w.xz*.021+uT*vec2(.006,.004);p+=.5*vn(p*.7+9.);float n=h(p),s=h(p+vec2(.16,.22));float l=clamp(.5+(n-s)*2.6,0.,1.),k=smoothstep(.26,.74,n);vec3 c=mix(b,a,k*(.35+.65*l));c+=a*.35*smoothstep(.62,.9,n)*l;c=mix(c,mistCol(v)*.55+uM3*.6,smoothstep(150.,430.,d)*.92);gl_FragColor=vec4(gr(c),1.);}` }); return new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000).rotateX(-PI / 2), m); };
 export class Realm extends Region {
   constructor(game) { super(game, 'D'); this.theme = 'moon'; this.tune = 'moon'; this.floor = false; this.climbable = false; this.pal = { stone: [.46, .45, .50], stoneD: [.24, .235, .29], wood: [.20, .15, .13], woodR: [.34, .13, .12], tile: [.17, .20, .34], tileR: [.34, .10, .11], leaf: [.46, .40, .30], leaf2: [.58, .50, .34], bark: [.34, .32, .34], rock: [.24, .23, .29], moss: [.30, .30, .33], lamp: [1, .78, .46], lampY: [1, .86, .56], cloth: [.62, .56, .44], clothD: [.30, .07, .10], gold: [.78, .58, .27], glow: [1, .84, .50], rust: [.30, .28, .30], plaster: [.86, .84, .82], plasterD: [.60, .58, .60], paper: [.92, .90, .86] }; }
   ground(x, z) {
@@ -66,13 +69,13 @@ export class Realm extends Region {
   // drifting stones and roofs that nobody reaches
   far_(c) { if (c.dry) return; c.gy = -99; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + R(-.1, .1), q = R(120, 210), x = Math.sin(a) * q, z = -20 + Math.cos(a) * q, y = R(-22, 34), s = R(3, 9); c.lathe([[0, y - s * 1.3], [s * .5, y - s * .7], [s, y - .3], [s * .96, y], [0, y]], 9, C.rock, MT.stone, x, 0, z); if (i % 2) c.house(x, z, R(TAU), { w: s * .9, d: s * .8, fl: s > 6 ? 2 : 1, y, lit: .8, nolamp: 1, flip: 0 }); else c.lathe([[.6, y], [.5, y + s], [.7, y + s + .3], [0, y + s + .4]], 8, C.stone, MT.stone, x, 0, z); } }
   dynamic() {
-    const w = this.sea = water(900, 900, [.30, .12, .14], [.09, .035, .05], { alpha: .93, amp: 1.1, n: 60 }); w.position.y = -30; this.g.add(w);
+    const w = this.sea = clouds(); w.position.y = -30; this.g.add(w);
     this.rings = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.TorusGeometry(46 + i * 9, .5, 6, 90), new THREE.MeshBasicMaterial({ color: new THREE.Color(.9, .62, .28), transparent: true, opacity: .55 })); m.position.set(0, 78 + i * 6, 70); m.rotation.set(1.35 + i * .16, i * .16 - .16, 0); this.g.add(m); return m; });
   }
   mood(p) { return p.x < 250 ? null : p.x < 600 ? 'mind' : 'crown'; }
   want(c, p) { const b = x => x < 250 ? 0 : x < 600 ? 1 : 2; return b(c.c.x) === b(p.x) && super.want(c, p); }
   // the eclipse passes once the judge has fallen silent
   get calm() { const s = this.game.story?.s; return !!s && (s.ch > 6 || s.clear.includes(6)); }
-  enter(p) { this.theme = this.calm ? 'crown' : 'moon'; this.tune = this.calm ? 'crown' : 'moon'; this.md = undefined; super.enter(p); const u = this.sea.material.uniforms, k = this.calm; u.a.value.setRGB(...(k ? [.34, .40, .52] : [.30, .12, .14])); u.b.value.setRGB(...(k ? [.12, .15, .24] : [.09, .035, .05])); }
+  enter(p) { this.theme = this.calm ? 'crown' : 'moon'; this.tune = this.calm ? 'crown' : 'moon'; this.md = undefined; super.enter(p); const u = this.sea.material.uniforms, k = this.calm; u.a.value.setRGB(...(k ? [.62, .60, .66] : [.56, .20, .19])); u.b.value.setRGB(...(k ? [.09, .11, .19] : [.10, .03, .05])); }
   live(dt, p) { const m = this.mood(p) ?? (this.calm ? 'crown' : 'moon'), out = p.x < 250; this.sea.visible = out; this.rings.forEach((r, i) => { r.visible = out; r.rotation.z += dt * (.03 + i * .02); }); if (m !== this.md) { this.md = m; const g = this.game; g.world.setTheme(m); g.audio.theme = m; } }
 }

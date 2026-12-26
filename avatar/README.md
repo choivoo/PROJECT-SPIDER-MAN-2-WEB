@@ -33,3 +33,13 @@ python avatar/src/build.py <AvatarSample_A.vrm> <캐릭터 시트 이미지> <�
 ```
 
 바탕 VRM과 캐릭터 시트 원본은 저장소에 넣지 않았습니다. 바탕 VRM은 npm 패키지 `@v-idol/vidol-agent-sample-a`의 `model.vrm`입니다.
+
+## 게임의 여섯 인물
+
+`src/crew.py`는 같은 몸에서 채운, 유리안, 리아, 카엘라, 테온, 세레인을 만듭니다. 머리, 옷, 장신구는 `src/p_crew.py`에 있습니다.
+
+```
+python avatar/src/crew.py <AvatarSample_A.vrm> <작업 폴더> <나올 파일.vrm> chae
+```
+
+`CrimsonLock.vrm`은 처음에 캐릭터 시트로 만든 아바타이고 그대로 남겨 두었습니다. 게임은 새로 디자인한 채운을 씁니다.
