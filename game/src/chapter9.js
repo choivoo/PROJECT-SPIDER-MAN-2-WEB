@@ -1,0 +1,4 @@
+// After the ending: an evening without an end.  Every land stays open for favours, trials and the great beasts.
+function stage(st) { st.clearFolk(); st.undouble(); st.sol = null; if (st.g.town.id !== 'A') return; st.npc('hawol', -58.6, -94.6, 2.4); st.crowd([['dodam', -6.2, -112.4, .5, '도담', ['언니, 오늘은 종이 몇 번 울렸게? 열두 번! 딱 맞아!'], { real: 1 }], ['seomun', 2.2, -101.6, Math.PI, '서문 영감', ['하늘 소리가 곱다. 이제 밤에 귀를 안 막고 자.'], { real: 1 }]]); }
+const STEPS = { *free(st) { st.goal('자유로운 저녁', '향로로 세계 어디든 갈 수 있다'); st.T.tip('부탁, 시련, 거대한 잔향이 아직 남아 있습니다. 지난 보스와는 첫 화면의 보스 대전에서 다시 겨룹니다'); yield 9; st.T.tip(''); yield () => false; } };
+export default { id: 9, name: '저녁', free: 1, need: ['yurian', 'ria', 'kaela', 'theon', 'serein'], lvl: 3.4, order: ['free'], steps: STEPS, stage, props() {}, start: ['free', [0, 0, -120], 'A'], rows: () => [] };
