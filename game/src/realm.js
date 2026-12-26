@@ -73,6 +73,6 @@ export class Realm extends Region {
   want(c, p) { const b = x => x < 250 ? 0 : x < 600 ? 1 : 2; return b(c.c.x) === b(p.x) && super.want(c, p); }
   // the eclipse passes once the judge has fallen silent
   get calm() { const s = this.game.story?.s; return !!s && (s.ch > 6 || s.clear.includes(6)); }
-  enter(p) { this.theme = this.calm ? 'crown' : 'moon'; this.tune = this.calm ? 'crown' : 'moon'; this.md = undefined; super.enter(p); }
+  enter(p) { this.theme = this.calm ? 'crown' : 'moon'; this.tune = this.calm ? 'crown' : 'moon'; this.md = undefined; super.enter(p); const u = this.sea.material.uniforms, k = this.calm; u.a.value.setRGB(...(k ? [.34, .40, .52] : [.30, .12, .14])); u.b.value.setRGB(...(k ? [.12, .15, .24] : [.09, .035, .05])); }
   live(dt, p) { const m = this.mood(p) ?? (this.calm ? 'crown' : 'moon'), out = p.x < 250; this.sea.visible = out; this.rings.forEach((r, i) => { r.visible = out; r.rotation.z += dt * (.03 + i * .02); }); if (m !== this.md) { this.md = m; const g = this.game; g.world.setTheme(m); g.audio.theme = m; } }
 }

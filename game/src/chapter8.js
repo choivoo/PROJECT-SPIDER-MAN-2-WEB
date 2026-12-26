@@ -31,7 +31,7 @@ const STEPS = {
   },
   *boss(st) {
     const g = st.g, s = st.s, X = 800, Z = 0, Y = 2; st.goal('매듭의 뜰로 들어간다', '', [800, -24]); st.save(); yield st.until(800, -24, 4); yield* st.show(X, Z);
-    yield* st.great({ kind: 'lock', x: X, z: Z + 7, r: 26, at: [X, Z - 14], goal: ['첫 번째 자물쇠, 하월', '천 년의 매듭을 푼다'],
+    yield* st.great({ abs: 1, kind: 'lock', x: X, z: Z + 7, r: 26, at: [X, Z - 14], goal: ['첫 번째 자물쇠, 하월', '천 년의 매듭을 푼다'],
       intro: { len: 21, shots: [[0, [X + 17, Y + 8, Z - 20], [X + 12, Y + 6, Z - 16], [X, Y + 6, Z + 7], [X, Y + 5, Z + 7], 56, 48], [6.6, [X - 6, Y + 1, Z - 5], [X - 4, Y + 1.8, Z - 4], [X, Y + 5, Z + 7], [X, Y + 6, Z + 7], 50], [13, [X - .8, Y + 1.5, Z - 12.3], [X + .4, Y + 1.5, Z - 12.4], [X, Y + 1.42, Z - 14], [X, Y + 1.44, Z - 14], 30], [17, [X + 4, Y + 1, Z - 6], [X + 1, Y + 2.2, Z - 8], [X, Y + 5, Z + 7], [X, Y + 6, Z + 7], 54]], ev: [[.3, () => g.audio.play('toll')], [6.8, () => g.audio.play('groan')], [17.4, () => { g.bosses.lock.play('roar'); g.audio.play('boom3'); }]], subs: [[1, 5, 'N', '금빛 줄이 한 사람을 감아 올렸다. 천 년 동안 하늘을 붙들고 있던 매듭이었다.'], [6.9, 5.4, 'L7', '하나를 묶으면 모두가 산다. 그 하나가 나인 동안은, 괜찮았어.'], [13.2, 3.2, 'S', '괜찮지 않았어요. 한 번도.'], [17.4, 3.2, 'L7', '그럼 끊어 봐. 이번에는 떨어뜨리지 말고.']] },
       lines: [[.88, 'Yu', '열쇠가 떨어지는 자리를 봐. 빛이 먼저 온다!'], [.66, 'Ka', '물러서지 마라. 등은 내가 맡는다.'], [.50, 'L7', '이름을 불러 줘. 자꾸 잊어버려.'], [.46, 'S', '하월! 하월! 몇 번이든 부를게요!'], [.33, 'Se', '빛나는 열쇠 곁이 안전해. 약속이 적힌 열쇠야!'], [.12, 'S', '하나, 둘, 셋 하면 놓는 거예요. 우리가 잡고 있으니까!']] }); return 'choice';
   },
@@ -44,7 +44,7 @@ const STEPS = {
   *after(st) {
     const g = st.g, s = st.s, tie = s.flags.end === 0; st.cutting = true; st.T.fade(1, 0); st.goal(''); g.audio.boss = null; g.audio.lv = 1;
     st.region('A', [0, 0, -104]); yield* st.show(0, -104); st.put(0, -108, 0); st.crowd([['dodam', -2.6, -103.6, 2.6, '도담', null, { real: 1 }], ['dodammom', -4, -102.6, 2.4, '도담 어머니', null], ['seomun', 3, -102.4, -2.6, '서문 영감', null, { real: 1 }]]); const h = st.npc('hawol', 1.4, -106, -2.4), y = st.cast('yurian', -1.6, -109, .4, undefined, 1); st.T.fade(0, 1.6); g.audio.play('chime1');
-    yield* st.talk([['N', '열흘 하고 하루째 아침. 붉은 역전도시에 종이 열두 번 울렸다.', { cam: [[-10, 4, -118], [0, 8, -92], 54] }], ['D', '언니! 하늘에서 그릇이 떨어졌어! 안 깨졌어!', { c: 1 }], ['O', tie ? '줄이 새로 매였구먼. 백 년 만에 듣는 고운 소리야.' : '줄이 없는데도 하늘이 떠 있구먼. 오래 살고 볼 일이야.', { c: 1 }], ['Ha', '여기 콩밥 있나요. 일 인분… 아니, 이 인분.', { c: 1 }], ['S', '콩은 하월이 다 먹는 거예요.', { m: { happy: .7 }, c: .9 }]], h);
+    yield* st.talk([['N', '열흘 하고 하루째 아침. 붉은 역전도시에 종이 열두 번 울렸다.', { cam: [[4.4, 1.9, -114], [-.6, 3.4, -96], 50] }], ['D', '언니! 하늘에서 그릇이 떨어졌어! 안 깨졌어!', { c: 1 }], ['O', tie ? '줄이 새로 매였구먼. 백 년 만에 듣는 고운 소리야.' : '줄이 없는데도 하늘이 떠 있구먼. 오래 살고 볼 일이야.', { c: 1 }], ['Ha', '여기 콩밥 있나요. 일 인분… 아니, 이 인분.', { c: 1 }], ['S', '콩은 하월이 다 먹는 거예요.', { m: { happy: .7 }, c: .9 }]], h);
     st.T.fade(1, 1); yield 1.2; st.clearFolk(); y.stay = 0; st.uncast(true);
     const card = function* (reg, at, look, eye, folk, lines) { st.region(reg, at); yield* st.show(at[0], at[2]); st.put(at[0], at[2], 0, at[1]); folk(); st.aim(V(...eye), V(...look), 46); st.T.fade(0, 1); yield* st.talk(lines); st.T.fade(1, .8); yield 1; for (const [w] of SIX) if (g.party.men[w]) g.party.men[w].stay = 0; st.uncast(true); st.clearFolk(); };
     yield* card('B', [0, 5.2, -146], [0, 7, -143], [-6, 7.4, -152], () => { st.npc('muk', 2.4, -143.6, PI); st.cast('ria', -2, -143.6, 2.6, undefined, 1); }, [['Bk', '마지막 줄을 비워 두었습니다. 뭐라고 적을까요.', { c: 1 }], ['Ri', '「끝」 말고 「다음 장」!', { m: { happy: .7 }, c: .95 }]]);
